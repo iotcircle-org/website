@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Join IoT Circle and make your student IoT project visible.">
-  <title>Join | IoT Circle</title>
+  <meta name="description" content="Join IoT Circle and submit your student IoT project for inclusion in the global project directory.">
+  <title>Join & Submit | IoT Circle</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/forms.css">
 </head>
 <body>
   <header class="site-header">
@@ -32,51 +33,231 @@
     <section class="page-hero">
       <div class="container">
         <span class="eyebrow">Join IoT Circle</span>
-        <h1>Turn your project into public evidence.</h1>
-        <p>The first version of IoT Circle uses a simple Git-based workflow designed to remain transparent and scalable.</p>
+        <h1>Build it. Document it. Make it visible.</h1>
+        <p>
+          Use the IoT Circle template for your project, document your engineering journey,
+          publish your repository, and submit it for inclusion in the global project directory.
+        </p>
       </div>
     </section>
 
-    <section class="section">
-      <div class="container narrow">
+    <section class="section join-flow-section">
+      <div class="container">
         <div class="steps-list">
           <article class="step-item">
             <span>01</span>
             <div>
-              <h3>Use the IoT Circle project template</h3>
-              <p>Create your project repository using the shared documentation structure. The template repository will be published here soon.</p>
+              <h3>Use the IoT Circle template</h3>
+              <p>Create your own repository from the standard project template.</p>
+              <a class="text-link" href="https://github.com/iotcircle-org/project-template" target="_blank" rel="noopener">Open project template ↗</a>
             </div>
           </article>
+
           <article class="step-item">
             <span>02</span>
             <div>
-              <h3>Document while you build</h3>
-              <p>Explain the problem, architecture, hardware, software, implementation, experiments, failures, results, and lessons learned.</p>
+              <h3>Build and document</h3>
+              <p>Capture the problem, system design, hardware, software, implementation, experiments, results, failures, and reflection.</p>
             </div>
           </article>
+
           <article class="step-item">
             <span>03</span>
             <div>
-              <h3>Publish your project</h3>
-              <p>Keep the project in your own GitHub or GitLab repository and publish a project page if you want a portfolio-style presentation.</p>
+              <h3>Publish your repository</h3>
+              <p>Keep ownership of your work in your own GitHub or GitLab repository and make the documentation publicly accessible.</p>
             </div>
           </article>
+
           <article class="step-item">
             <span>04</span>
             <div>
-              <h3>Submit it to the Circle</h3>
-              <p>Add your project metadata to the central project registry through a pull request. After review, it appears in the IoT Circle directory.</p>
+              <h3>Submit it to IoT Circle</h3>
+              <p>Complete the form below. Submissions are reviewed before they appear in the public directory.</p>
             </div>
           </article>
         </div>
+      </div>
+    </section>
 
-        <div class="callout-box">
-          <div>
-            <span class="eyebrow">MVP status</span>
-            <h2>Submission automation is coming next.</h2>
-            <p>For the launch version, project entries are reviewed manually through GitHub. This keeps the workflow simple and transparent.</p>
+    <section class="section submit-section" id="submit">
+      <div class="container">
+        <div class="form-layout">
+          <div class="form-intro">
+            <span class="eyebrow">Submit your project</span>
+            <h2>Ready to make your work visible?</h2>
+            <p>
+              Submit a public and documented student project. IoT Circle currently reviews
+              submissions before adding them to the directory.
+            </p>
+
+            <div class="submission-checklist">
+              <h3>Before submitting</h3>
+              <ul>
+                <li>Your project repository is public.</li>
+                <li>Template placeholder text has been replaced.</li>
+                <li>Your README explains what you built and why.</li>
+                <li>Your technical documentation is understandable to others.</li>
+                <li>No passwords, API keys, or private data are committed.</li>
+              </ul>
+            </div>
           </div>
-          <a class="btn btn-primary" href="https://github.com/iotcircle-org/website" target="_blank" rel="noopener">View repository ↗</a>
+
+          <div class="form-card">
+            <form
+              name="project-submission"
+              method="POST"
+              action="/success.html"
+              data-netlify="true"
+              netlify-honeypot="bot-field"
+            >
+              <input type="hidden" name="form-name" value="project-submission">
+
+              <p class="hidden-honeypot">
+                <label>Do not fill this out if you are human:
+                  <input name="bot-field">
+                </label>
+              </p>
+
+              <div class="form-section-title">
+                <span>01</span>
+                <div>
+                  <h3>Student information</h3>
+                  <p>Who created the project?</p>
+                </div>
+              </div>
+
+              <div class="form-grid two-columns">
+                <label>
+                  <span>Student name *</span>
+                  <input type="text" name="student" placeholder="Your full name" required>
+                </label>
+
+                <label>
+                  <span>Email *</span>
+                  <input type="email" name="email" placeholder="you@example.com" required>
+                </label>
+
+                <label>
+                  <span>University *</span>
+                  <input type="text" name="university" placeholder="University name" required>
+                </label>
+
+                <label>
+                  <span>Country *</span>
+                  <input type="text" name="country" placeholder="Country" required>
+                </label>
+
+                <label>
+                  <span>Programme / degree</span>
+                  <input type="text" name="programme" placeholder="e.g. MSc Embedded Systems">
+                </label>
+
+                <label>
+                  <span>Year *</span>
+                  <input type="number" name="year" min="2000" max="2100" value="2026" required>
+                </label>
+              </div>
+
+              <div class="form-section-title">
+                <span>02</span>
+                <div>
+                  <h3>Project information</h3>
+                  <p>Tell us what you built.</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <label>
+                  <span>Project title *</span>
+                  <input type="text" name="title" placeholder="Your project title" required>
+                </label>
+
+                <label>
+                  <span>Short description *</span>
+                  <textarea name="description" rows="5" maxlength="800" placeholder="In a few sentences, explain the problem, what you built, and why it matters." required></textarea>
+                  <small>Maximum 800 characters.</small>
+                </label>
+
+                <label>
+                  <span>Technical topics *</span>
+                  <input type="text" name="topics" placeholder="e.g. IoT, TinyML, LoRaWAN, Edge AI" required>
+                  <small>Separate topics with commas.</small>
+                </label>
+
+                <label>
+                  <span>Hardware</span>
+                  <input type="text" name="hardware" placeholder="e.g. ESP32-S3, sensors, Raspberry Pi">
+                </label>
+
+                <label>
+                  <span>Software</span>
+                  <input type="text" name="software" placeholder="e.g. C++, Python, MQTT, TensorFlow Lite">
+                </label>
+              </div>
+
+              <div class="form-section-title">
+                <span>03</span>
+                <div>
+                  <h3>Links</h3>
+                  <p>Where can the project be reviewed?</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <label>
+                  <span>Repository URL *</span>
+                  <input type="url" name="repository" placeholder="https://github.com/..." required>
+                </label>
+
+                <label>
+                  <span>Project website / documentation</span>
+                  <input type="url" name="project_url" placeholder="https://...">
+                </label>
+
+                <label>
+                  <span>Demo / video</span>
+                  <input type="url" name="demo" placeholder="https://...">
+                </label>
+
+                <label>
+                  <span>Thesis / publication</span>
+                  <input type="url" name="thesis" placeholder="https://...">
+                </label>
+              </div>
+
+              <div class="form-section-title">
+                <span>04</span>
+                <div>
+                  <h3>Confirmation</h3>
+                  <p>Please confirm the project is ready for review.</p>
+                </div>
+              </div>
+
+              <div class="checkbox-group">
+                <label class="checkbox-row">
+                  <input type="checkbox" name="repository_public" value="yes" required>
+                  <span>My project repository/documentation is publicly accessible. *</span>
+                </label>
+
+                <label class="checkbox-row">
+                  <input type="checkbox" name="template_completed" value="yes" required>
+                  <span>I have replaced template placeholders and documented the project. *</span>
+                </label>
+
+                <label class="checkbox-row">
+                  <input type="checkbox" name="permission" value="yes" required>
+                  <span>I give IoT Circle permission to list this project and link to the submitted public resources. *</span>
+                </label>
+              </div>
+
+              <button class="btn btn-primary submit-button" type="submit">Submit project →</button>
+
+              <p class="form-note">
+                Submission does not guarantee publication. Projects are reviewed before being added to the IoT Circle directory.
+              </p>
+            </form>
+          </div>
         </div>
       </div>
     </section>
