@@ -14,10 +14,19 @@ document.addEventListener("DOMContentLoaded", () => {
       a.href = "index.html#" + id;
       a.textContent = label;
       a.setAttribute("aria-label", label + " — coming soon");
-      const submitLink = root.querySelector('a[href="join.html"]');
+      const submitLink = root.querySelector('a[href="join.html"],a[href="/join"],a[href="/join.html"]');
       if (root === navLinks && submitLink) submitLink.before(a);
       else root.append(a);
     }
+  }
+  const motionButton = document.querySelector("#network-motion");
+  const network = document.querySelector(".network-visual");
+  if (motionButton && network) {
+    motionButton.addEventListener("click", () => {
+      const paused = network.classList.toggle("motion-paused");
+      motionButton.setAttribute("aria-pressed", String(paused));
+      motionButton.textContent = paused ? "Play" : "Pause";
+    });
   }
   if (menuToggle && navLinks) {
     menuToggle.addEventListener("click", () => {
