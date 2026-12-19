@@ -7,20 +7,33 @@ This upgrade preserves the original static directory and Netlify project-submiss
 - Review/finalize policies.html: legal data controller, private support/privacy contact address, actual processing bases and retention schedule, provider agreements and transfer safeguards. The policy copy is a draft and is not legal advice. Do not turn on the public new-account flow before review.
 - Use a staging/deploy preview and verify permissions, data visibility, login and account flows before merging the website's main branch.
 - Enable the Email provider and verified email flow; for public magic links configure production SMTP (Supabase default is limited and may only send to team addresses). Optional GitHub and Google sign-in require provider OAuth application setup and secrets entered directly into the Supabase dashboard, never here.
-- Configure an actual public support address and controller name. Never paste passwords, database connections, service-role keys, OAuth client secrets or SMTP passwords into GitHub or browser JS.
+- Confirmed operator: IoT Circle, operated independently by Dinesh Kumar Sah. Confirmed support/privacy contact: dksah.iitd@gmail.com. Student sign-in uses verified email magic links (not restricted to institutional domains). Configure production SMTP before launch. Never paste passwords, database connections, service-role keys, OAuth client secrets or SMTP passwords into GitHub or browser JS.
 
 ## Database
 1. In the new project's SQL editor, run supabase/migrations/20261219000100_v3.sql.
 2. Run supabase/migrations/20261219000200_legacy.sql. It preserves all four original listings but marks them as examples/test entries. No license, consent, real institutional partnership, or author account is inferred. Examples cannot be rated. Real authors submit through the new process.
 3. Run supabase/migrations/20261219000300_rpc_hardening.sql (private elevated implementations, public invoker wrappers).
-4. In a separate disposable test project, run tests/database-smoke.sql; check RLS/security advisor and test anonymous, verified, unverified, coordinator, suspended and admin roles. Do not execute synthetic fixtures in the production project.
-5. Sign in with your actual email and complete the profile/acceptance. In SQL editor, verify the account UUID from Authentication → Users and promote only your own confirmed account:
+4. Run supabase/migrations/20261219000400_admin_delegation.sql to enable owner-controlled administrator appointment and removal.
+5. In a separate disposable test project, run tests/database-smoke.sql; check RLS/security advisor and test anonymous, verified, unverified, coordinator, suspended and admin roles. Do not execute synthetic fixtures in the production project.
+6. Sign in with your actual email and complete the profile/acceptance. In SQL editor, verify the account UUID from Authentication → Users and promote only your own confirmed account:
    ```sql
+   begin;
    update public.profiles set role = 'admin'
-   where id = 'REPLACE-WITH-YOUR-VERIFIED-UUID';
+   where id = 'REPLACE-WITH-YOUR-VERIFIED-UUID'
+   and not suspended
+   and exists (select 1 from auth.users u where u.id = profiles.id and u.email_confirmed_at is not null)
+   and exists (select 1 from public.policy_acceptances a where a.user_id = profiles.id and a.policy_version = '2026-12-19-v3');
+   insert into circle_private.admin_managers(user_id)
+   select id from public.profiles
+   where id = 'REPLACE-WITH-YOUR-VERIFIED-UUID' and role = 'admin'
+   and not suspended
+   and exists (select 1 from auth.users u where u.id = profiles.id and u.email_confirmed_at is not null)
+   and exists (select 1 from public.policy_acceptances a where a.user_id = profiles.id and a.policy_version = '2026-12-19-v3')
+   on conflict do nothing;
+   commit;
    ```
-   Do not grant roles via arbitrary email or client metadata. Staff administration is through admin.html; no service-role key needed in browser.
-6. For emails that predate V3 in Netlify Forms, retain the original private submissions. Review and ask authors to resubmit with new consent, video/license fields and authenticated ownership; don't bulk publish existing emails or invent consent.
+   Do not grant roles via arbitrary email or client metadata. The platform owner can subsequently appoint or remove other registered, verified administrators from admin.html using exact email lookup. Ordinary administrators cannot grant privileges; role changes are audited. No service-role key needed in browser.
+7. For emails that predate V3 in Netlify Forms, retain the original private submissions. Review and ask authors to resubmit with new consent, video/license fields and authenticated ownership; don't bulk publish existing emails or invent consent.
 
 ## Netlify build
 Keep Git integration and Forms detection enabled for the production deployment. Public Netlify deploy previews are intentionally read-only, with no database key or form processing and a noindex header. Use a separate controlled environment for authenticated acceptance tests. Set build environment values (production only after review; staging may use its own test project):
