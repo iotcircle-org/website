@@ -2,7 +2,7 @@
  const C=Circle,{$,node,button,local,get,db,rpc,formData}=C,el=$('#account-ui');
  const panel=name=>{let p=node('section',undefined,'v3-panel');p.append(node('h2',name));return p;};
  const input=(name,label,type='text',value='')=>{let l=node('label',label),i=node('input');i.name=name;i.type=type;i.value=value;l.append(i);return l;};
- try{const c=await db();if(!c){el.textContent='Community accounts are not connected yet. You can browse projects and submit through the existing review form.';return;}
+ try{const c=await db();if(!c){el.textContent=C.config.preview?'Review preview: sign-in and submissions are disabled.':'Community accounts are not connected yet. You can browse projects and submit through the existing review form.';return;}
  const a=await C.account();el.replaceChildren();
  if(!a){const p=panel('Sign in with email');let f=node('form');let email=input('email','Email address','email');email.querySelector('input').required=true;let submit=node('button','Send sign-in link','btn btn-primary');submit.type='submit';let status=node('p');f.append(email,submit,status);f.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{await get(c.auth.signInWithOtp({email:formData(f).email,options:{emailRedirectTo:location.origin+'/account.html'}}));C.status(status,'Check your email for the sign-in link.');}catch(e){C.status(status,e.message,true);}finally{submit.disabled=false;}};p.append(f);
  for(const provider of ['github','google'])if(C.config[provider])p.append(button('Continue with '+(provider==='github'?'GitHub':'Google'),()=>get(c.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+'/account.html'}}))));

@@ -12,17 +12,18 @@ This upgrade preserves the original static directory and Netlify project-submiss
 ## Database
 1. In the new project's SQL editor, run supabase/migrations/20261219000100_v3.sql.
 2. Run supabase/migrations/20261219000200_legacy.sql. It preserves all four original listings but marks them as examples/test entries. No license, consent, real institutional partnership, or author account is inferred. Examples cannot be rated. Real authors submit through the new process.
-3. In a separate disposable test project, run tests/database-smoke.sql; check RLS/security advisor and test anonymous, verified, unverified, coordinator, suspended and admin roles. Do not execute synthetic fixtures in the production project.
-4. Sign in with your actual email and complete the profile/acceptance. In SQL editor, verify the account UUID from Authentication → Users and promote only your own confirmed account:
+3. Run supabase/migrations/20261219000300_rpc_hardening.sql (private elevated implementations, public invoker wrappers).
+4. In a separate disposable test project, run tests/database-smoke.sql; check RLS/security advisor and test anonymous, verified, unverified, coordinator, suspended and admin roles. Do not execute synthetic fixtures in the production project.
+5. Sign in with your actual email and complete the profile/acceptance. In SQL editor, verify the account UUID from Authentication → Users and promote only your own confirmed account:
    ```sql
    update public.profiles set role = 'admin'
    where id = 'REPLACE-WITH-YOUR-VERIFIED-UUID';
    ```
    Do not grant roles via arbitrary email or client metadata. Staff administration is through admin.html; no service-role key needed in browser.
-5. For emails that predate V3 in Netlify Forms, retain the original private submissions. Review and ask authors to resubmit with new consent, video/license fields and authenticated ownership; don't bulk publish existing emails or invent consent.
+6. For emails that predate V3 in Netlify Forms, retain the original private submissions. Review and ask authors to resubmit with new consent, video/license fields and authenticated ownership; don't bulk publish existing emails or invent consent.
 
 ## Netlify build
-Keep Git integration and Forms detection enabled. Set build environment values (production only after review; staging may use its own test project):
+Keep Git integration and Forms detection enabled for the production deployment. Public Netlify deploy previews are intentionally read-only, with no database key or form processing and a noindex header. Use a separate controlled environment for authenticated acceptance tests. Set build environment values (production only after review; staging may use its own test project):
 - SUPABASE_URL = the project URL (https://PROJECT.supabase.co)
 - SUPABASE_PUBLISHABLE_KEY = the public sb_publishable_... key (NOT secret/service_role)
 - IOTCIRCLE_CONTROLLER = confirmed legal data controller name

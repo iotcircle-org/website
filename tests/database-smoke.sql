@@ -1,4 +1,4 @@
--- Run ONLY against a fresh disposable Supabase test project after both migrations.
+-- Run ONLY against a fresh disposable Supabase test project after all migrations.
 -- All writes are rolled back; uses synthetic auth users, no real data.
 begin;
 insert into auth.users(id,email,email_confirmed_at,created_at,updated_at,role,aud)
