@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/v3.css">
 </head>
 <body>
   <header class="site-header">
@@ -18,13 +19,7 @@
         <span class="brand-text">IoT Circle</span>
       </a>
       <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
-      <nav class="nav-links">
-        <a class="active" href="index.html">Home</a>
-        <a href="projects.html">Projects</a>
-        <a href="join.html">Join</a>
-        <a href="about.html">About</a>
-        <a class="btn btn-small btn-outline" href="https://github.com/iotcircle-org" target="_blank" rel="noopener">GitHub ↗</a>
-      </nav>
+      <nav class="nav-links"><a class=active aria-current=page href="index.html">Home</a><a  href="projects.html">Projects</a><a  href="partners.html">Partners</a><a  href="template.html">Template</a><a  href="join.html">Submit</a><a  href="about.html">About</a><a  href="account.html">Account</a></nav>
     </div>
   </header>
 
@@ -38,7 +33,7 @@
             IoT Circle helps students turn master's projects into visible, open, and reproducible portfolios that can be discovered by peers, researchers, supervisors, and employers.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="projects.html">Explore projects</a>
+            <a class="btn btn-primary" href="projects.html">Explore projects <span aria-hidden="true">↗</span></a>
             <a class="btn btn-secondary" href="join.html">Join the Circle</a>
           </div>
           <div class="micro-proof">
@@ -49,63 +44,91 @@
           </div>
         </div>
 
-        <div class="hero-card">
-          <div class="window-bar">
-            <span></span><span></span><span></span>
-            <small>student-project</small>
+        <div class="network-visual" role="group" aria-label="Animated IoT network connecting projects, students, research and institutions">
+          <div class="network-grid" aria-hidden="true"></div>
+          <div class="network-scene" aria-hidden="true">
+            <div class="network-glow"></div>
+            <div class="orbit orbit-outer"></div>
+            <div class="orbit orbit-middle"></div>
+            <div class="orbit orbit-inner"></div>
+            <div class="orbit orbit-incline"></div>
+            <div class="network-axis axis-one"></div><div class="network-axis axis-two"></div>
+            <div class="orbit-track track-one"><i></i></div>
+            <div class="orbit-track track-two"><i></i></div>
+            <div class="orbit-track track-three"><i></i></div>
+            <div class="network-core"><span>IC</span><small>IoT Circle</small></div>
+            <div class="network-node node-top"><span class="node-light"></span> Projects</div>
+            <div class="network-node node-right"><span class="node-light"></span> Research</div>
+            <div class="network-node node-bottom"><span class="node-light"></span> Institutions</div>
+            <div class="network-node node-left"><span class="node-light"></span> Students</div>
           </div>
-          <div class="code-card">
-            <div><span class="code-muted">01</span> problem.md</div>
-            <div><span class="code-muted">02</span> architecture.md</div>
-            <div><span class="code-muted">03</span> hardware.md</div>
-            <div><span class="code-muted">04</span> software.md</div>
-            <div><span class="code-muted">05</span> experiments.md</div>
-            <div><span class="code-muted">06</span> results.md</div>
-            <div class="code-highlight"><span class="code-muted">07</span> publish → visible</div>
-          </div>
-          <div class="hero-card-footer">
-            <span class="status-dot"></span>
-            Public evidence of what you can build.
-          </div>
+          <div class="network-caption"><span class="status-dot"></span> <span>From individual projects to a connected community.</span><button id="network-motion" class="motion-control" type="button" aria-label="Pause or play network animation" aria-pressed="false">Pause</button></div>
         </div>
       </div>
     </section>
 
     <section class="section compact-section">
       <div class="container stats-grid">
-        <div class="stat-card"><strong id="project-count">3</strong><span>Projects</span></div>
-        <div class="stat-card"><strong id="university-count">3</strong><span>Universities</span></div>
-        <div class="stat-card"><strong id="country-count">3</strong><span>Countries</span></div>
+        <div class="stat-card"><strong id="project-count">—</strong><span>Published student projects</span></div>
+        <div class="stat-card"><strong id="university-count">—</strong><span>Student institutions</span></div>
+        <div class="stat-card"><strong id="country-count">—</strong><span>Countries</span></div>
         <div class="stat-card"><strong>1</strong><span>Shared standard</span></div>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
+        <div class="section-heading row-heading">
+          <div>
+            <h2>Explore student projects.</h2>
+          </div>
+          <a class="text-link" href="projects.html">View all projects →</a>
+        </div>
+        <div id="featured-projects" class="project-grid"></div>
+      </div>
+    </section>
+
+    <section class="section roadmap-section" aria-labelledby="roadmap-heading">
+      <div class="container">
+        <div class="section-heading"><h2 id="roadmap-heading">Beyond projects.</h2><p>More ways to learn, grow and find opportunities in the IoT community.</p></div>
+        <div class="roadmap-grid">
+          <article class="roadmap-card lecture-card" id="lectures">
+            <div class="roadmap-copy"><span class="coming-soon"><i></i> Coming soon</span><h3>Video lectures</h3><p>Discover curated lecture recordings, hands-on tutorials and educational video links on IoT, edge computing, embedded systems and AI.</p></div>
+            <div class="roadmap-art lecture-art" aria-hidden="true"><div class="player-screen"><span class="play-symbol"></span><div class="player-progress"><i></i></div></div><div class="screen-foot"><i></i><i></i><i></i></div></div>
+          </article>
+          <article class="roadmap-card job-card" id="jobs">
+            <div class="roadmap-copy"><span class="coming-soon"><i></i> Coming soon</span><h3>Jobs &amp; opportunities</h3><p>Explore links to internships, research positions, PhD openings and industry jobs relevant to the IoT and embedded systems community.</p></div>
+            <div class="roadmap-art jobs-art" aria-hidden="true"><div class="job-tile tile-one"><i></i><span></span><b></b></div><div class="job-tile tile-two"><i></i><span></span><b></b></div><div class="job-tile tile-three"><i></i><span></span><b></b></div></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
         <div class="section-heading">
-          <span class="eyebrow">Why IoT Circle?</span>
           <h2>From submission to visibility.</h2>
           <p>Too many strong student projects disappear into LMS folders, hard drives, or final PDFs. IoT Circle keeps the work alive.</p>
         </div>
 
         <div class="feature-grid">
           <article class="feature-card">
-            <span class="feature-number">01</span>
+            <span class="feature-symbol" aria-hidden="true">⌁</span>
             <h3>Build</h3>
             <p>Create a real IoT system, prototype, experiment, or research implementation.</p>
           </article>
           <article class="feature-card">
-            <span class="feature-number">02</span>
+            <span class="feature-symbol" aria-hidden="true">▤</span>
             <h3>Document</h3>
             <p>Capture design choices, hardware, software, failures, debugging, and results as you work.</p>
           </article>
           <article class="feature-card">
-            <span class="feature-number">03</span>
+            <span class="feature-symbol" aria-hidden="true">↗</span>
             <h3>Publish</h3>
             <p>Turn the documentation into a public project page backed by version control.</p>
           </article>
           <article class="feature-card">
-            <span class="feature-number">04</span>
+            <span class="feature-symbol" aria-hidden="true">◎</span>
             <h3>Connect</h3>
             <p>Make your work discoverable to students, researchers, universities, and industry.</p>
           </article>
@@ -116,7 +139,6 @@
     <section class="section section-dark">
       <div class="container split-layout">
         <div>
-          <span class="eyebrow eyebrow-dark">The model</span>
           <h2>One template. Many students. Global visibility.</h2>
           <p class="light-copy">
             Each student keeps ownership of their own repository. IoT Circle provides a common project structure and a central directory that helps people discover the work.
@@ -133,19 +155,6 @@
           <div class="flow-arrow">↓</div>
           <div class="flow-step flow-final">Join IoT Circle directory</div>
         </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <div class="section-heading row-heading">
-          <div>
-            <span class="eyebrow">Featured</span>
-            <h2>Student projects</h2>
-          </div>
-          <a class="text-link" href="projects.html">View all projects →</a>
-        </div>
-        <div id="featured-projects" class="project-grid"></div>
       </div>
     </section>
 
@@ -169,7 +178,7 @@
         </a>
         <p>Build. Document. Share. Connect.</p>
       </div>
-      <div class="footer-links">
+      <div class="footer-links"><a href="partners.html">Partners</a><a href="template.html">Template</a><a href="policies.html">Policies</a><a href="account.html">Account</a>
         <a href="projects.html">Projects</a>
         <a href="join.html">Join</a>
         <a href="about.html">About</a>
@@ -182,7 +191,9 @@
     </div>
   </footer>
 
-  <script src="assets/js/common.js"></script>
+  <script src="assets/js/config.js"></script>
+<script src="assets/js/circle.js"></script>
+<script src="assets/js/common.js"></script>
   <script src="assets/js/home.js"></script>
 </body>
 </html>
