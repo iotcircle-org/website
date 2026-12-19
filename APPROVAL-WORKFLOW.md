@@ -130,3 +130,6 @@ This is only a safety copy. You can delete it after confirming the updated proje
 ## Later upgrade
 
 A future version can automate approval through a proper admin dashboard, GitHub Actions, or a serverless function. For the MVP, this workflow keeps approval transparent and under curator control.
+
+## V3 migration note
+Once Supabase is configured, use the authenticated administration page instead of this script. The old script is only for the legacy static directory; it cannot grant consent, verify video length, or update the database. Existing Netlify submissions remain available in Netlify for manual review; never automatically publish private email or consent records.

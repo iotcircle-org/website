@@ -13,6 +13,7 @@ project to data/projects.json after validation and duplicate checking.
 from __future__ import annotations
 
 import json
+from datetime import date
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
@@ -33,7 +34,7 @@ def ask(prompt: str, required: bool = True, default: str = "") -> str:
 
 def ask_year() -> int:
     while True:
-        raw = ask("Year", default="2026")
+        raw = ask("Year", default=str(date.today().year))
         try:
             year = int(raw)
             if 2000 <= year <= 2100:
@@ -49,9 +50,9 @@ def ask_url(prompt: str, required: bool = False) -> str:
         if not value:
             return ""
         parsed = urlparse(value)
-        if parsed.scheme in {"http", "https"} and parsed.netloc:
+        if parsed.scheme == "https" and parsed.netloc and not parsed.username and not parsed.password:
             return value
-        print("  Enter a complete URL starting with http:// or https://")
+        print("  Enter a complete URL starting with https://")
 
 
 def normalize_topics(raw: str) -> list[str]:
@@ -102,12 +103,28 @@ def main() -> None:
     )
     description = ask("Short description")
     repository = ask_url("Repository URL", required=True)
-    project_url = ask_url(
-        "Project/documentation URL (press Enter to use repository)",
-        required=False,
-    )
-    if not project_url:
-        project_url = repository
+    project_url = ask_url("Public project documentation URL", required=True)
+    demo = ask_url("Public demo video URL", required=True)
+    while True:
+        seconds = ask("Verified demo duration (seconds; minimum 120)")
+        if seconds.isdigit() and 120 <= int(seconds) <= 999999:
+            break
+        print("  Enter a verified duration of at least two minutes.")
+    degree = ask("Degree level")
+    domain = ask("Application domain")
+    project_type = ask("Project type")
+    hardware = ask("Hardware (comma-separated)", required=False)
+    software = ask("Software (comma-separated)", required=False)
+    authors = ask("Additional credited authors (comma-separated)", required=False)
+    license_url = ask_url("License notice URL", required=True)
+    software_license = ask("Software license (MIT or Not applicable)", default="MIT")
+    hardware_license = ask("Hardware license (CERN-OHL-P-2.0 or Not applicable)", default="Not applicable")
+    if software_license not in {"MIT", "Not applicable"} or hardware_license not in {"CERN-OHL-P-2.0", "Not applicable"}:
+        print("Unsupported license; no changes made.")
+        return
+    if ask("Verified CC BY 4.0 documentation rights, citation, all author permissions and current terms acceptance? (type yes)").lower() != "yes":
+        print("Approval cancelled; verify rights, citation and consent first.")
+        return
 
     if duplicate_repository(projects, repository):
         print("\nSTOP: A project with this repository URL already exists.")
@@ -124,6 +141,12 @@ def main() -> None:
         "description": description,
         "project_url": project_url,
         "repository": repository,
+        "demo": demo, "video_seconds": int(seconds),
+        "degree": degree, "domain": domain, "project_type": project_type,
+        "hardware": normalize_topics(hardware), "software": normalize_topics(software),
+        "authors": normalize_topics(authors), "software_license": software_license,
+        "documentation_license": "CC-BY-4.0", "hardware_license": hardware_license,
+        "license_url": license_url, "example": False,
     }
 
     print("\nProject to be added:")

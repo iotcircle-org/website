@@ -1,94 +1,18 @@
-
-let allProjects = [];
-
-const searchInput = document.getElementById("project-search");
-const topicFilter = document.getElementById("topic-filter");
-const countryFilter = document.getElementById("country-filter");
-const projectList = document.getElementById("project-list");
-const resultsCount = document.getElementById("results-count");
-const emptyState = document.getElementById("empty-state");
-const clearFilters = document.getElementById("clear-filters");
-
-async function initProjects() {
-  try {
-    const response = await fetch("data/projects.json");
-    allProjects = await response.json();
-
-    populateFilters();
-    renderProjects(allProjects);
-
-    searchInput.addEventListener("input", applyFilters);
-    topicFilter.addEventListener("change", applyFilters);
-    countryFilter.addEventListener("change", applyFilters);
-    clearFilters.addEventListener("click", resetFilters);
-  } catch (error) {
-    console.error("Could not load projects:", error);
-    projectList.innerHTML = "<p>Project data could not be loaded.</p>";
-  }
-}
-
-function populateFilters() {
-  const topics = [...new Set(allProjects.flatMap(p => p.topics))].sort();
-  const countries = [...new Set(allProjects.map(p => p.country))].sort();
-
-  topicFilter.innerHTML += topics.map(t => `<option value="${t}">${t}</option>`).join("");
-  countryFilter.innerHTML += countries.map(c => `<option value="${c}">${c}</option>`).join("");
-}
-
-function applyFilters() {
-  const query = searchInput.value.trim().toLowerCase();
-  const topic = topicFilter.value;
-  const country = countryFilter.value;
-
-  const filtered = allProjects.filter(project => {
-    const searchable = [
-      project.title,
-      project.student,
-      project.university,
-      project.country,
-      project.description,
-      ...project.topics
-    ].join(" ").toLowerCase();
-
-    const matchesQuery = !query || searchable.includes(query);
-    const matchesTopic = !topic || project.topics.includes(topic);
-    const matchesCountry = !country || project.country === country;
-
-    return matchesQuery && matchesTopic && matchesCountry;
-  });
-
-  renderProjects(filtered);
-}
-
-function resetFilters() {
-  searchInput.value = "";
-  topicFilter.value = "";
-  countryFilter.value = "";
-  renderProjects(allProjects);
-}
-
-function renderProjects(projects) {
-  resultsCount.textContent = projects.length;
-  emptyState.classList.toggle("hidden", projects.length !== 0);
-
-  projectList.innerHTML = projects.map(project => `
-    <article class="project-card">
-      <div class="project-top">
-        <span class="project-country">${project.country}</span>
-        <span class="project-year">${project.year}</span>
-      </div>
-      <h3>${project.title}</h3>
-      <div class="project-owner">${project.student} · ${project.university}</div>
-      <p class="project-desc">${project.description}</p>
-      <div class="tag-row">
-        ${project.topics.map(topic => `<span class="tag">${topic}</span>`).join("")}
-      </div>
-      <div class="project-actions">
-        <a href="${project.project_url}" target="_blank" rel="noopener">Project ↗</a>
-        <a href="${project.repository}" target="_blank" rel="noopener">Repository ↗</a>
-      </div>
-    </article>
-  `).join("");
-}
-
-initProjects();
+(async()=>{
+ const {$,node,list,card,projects}=Circle;const container=$('#project-list'), search=$('#project-search'), filters=[...document.querySelectorAll('[data-filter]')],sort=$('#sort-filter'),params=new URLSearchParams(location.search);
+ const fields=p=>({topic:list(p.topics),country:[p.country],university:[p.university],year:[p.year],degree:[p.degree],domain:[p.domain],project_type:[p.project_type],hardware:list(p.hardware),software:list(p.software),license:[p.software_license,p.documentation_license,p.hardware_license],resource:[...['demo','thesis','dataset','resume'].filter(k=>Circle.safeUrl(p[k]))],kind:[p.example?'Examples':'Student projects']});
+ try{
+ const rows=await projects();
+ for(const f of filters){const key=f.dataset.filter;const values=[...new Set(rows.flatMap(p=>fields(p)[key]||[]).filter(Boolean).map(String))].sort((a,b)=>a.localeCompare(b));for(const v of values){const o=node('option',v);o.value=v;f.append(o);}if([...f.options].some(o=>o.value===params.get(key)))f.value=params.get(key);}
+ search.value=params.get('q')||'';if([...sort.options].some(o=>o.value===params.get('sort')))sort.value=params.get('sort');
+ function render(){let q=search.value.trim().toLowerCase(),chosen=rows.filter(p=>{const f=fields(p);const hay=[p.title,p.student,p.authors,p.description,p.university,p.country,...Object.values(f).flat()].join(' ').toLowerCase();return (!q||q.split(/\s+/).every(t=>hay.includes(t)))&&filters.every(s=>!s.value||f[s.dataset.filter].map(String).includes(s.value));});
+ if(sort.value==='rating')chosen.sort((a,b)=>Number(b.stats.average||0)-Number(a.stats.average||0)||Number(b.stats.rating_count||0)-Number(a.stats.rating_count||0));
+ else if(sort.value==='likes')chosen.sort((a,b)=>Number(b.stats.likes||0)-Number(a.stats.likes||0));
+ else if(sort.value==='title')chosen.sort((a,b)=>String(a.title).localeCompare(b.title));
+ else chosen.sort((a,b)=>Number(b.year)-Number(a.year)||String(b.published_at||'').localeCompare(a.published_at||''));
+ container.replaceChildren(...chosen.map(card));$('#results-count').textContent=chosen.length;$('#empty-state').classList.toggle('hidden',chosen.length!==0);
+ const p=new URLSearchParams();if(search.value)p.set('q',search.value);for(const f of filters)if(f.value)p.set(f.dataset.filter,f.value);if(sort.value!=='newest')p.set('sort',sort.value);history.replaceState(null,'',location.pathname+(p.size?'?'+p:''));
+ }
+ search.addEventListener('input',render);[...filters,sort].forEach(f=>f.addEventListener('change',render));$('#clear-filters').addEventListener('click',()=>{search.value='';filters.forEach(f=>f.value='');sort.value='newest';render();});render();
+ }catch(e){container.textContent=e.message;}
+})();

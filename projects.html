@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/v3.css">
 </head>
 <body>
   <header class="site-header">
@@ -18,13 +19,7 @@
         <span class="brand-text">IoT Circle</span>
       </a>
       <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
-      <nav class="nav-links">
-        <a href="index.html">Home</a>
-        <a class="active" href="projects.html">Projects</a>
-        <a href="join.html">Join</a>
-        <a href="about.html">About</a>
-        <a class="btn btn-small btn-outline" href="https://github.com/iotcircle-org" target="_blank" rel="noopener">GitHub ↗</a>
-      </nav>
+      <nav class="nav-links"><a  href="index.html">Home</a><a class=active aria-current=page href="projects.html">Projects</a><a  href="partners.html">Partners</a><a  href="template.html">Template</a><a  href="join.html">Submit</a><a  href="about.html">About</a><a  href="account.html">Account</a></nav>
     </div>
   </header>
 
@@ -45,19 +40,18 @@
             <input id="project-search" type="search" placeholder="e.g. TinyML, LoRaWAN, agriculture, BITS..." autocomplete="off">
           </label>
 
-          <label>
-            <span>Topic</span>
-            <select id="topic-filter">
-              <option value="">All topics</option>
-            </select>
-          </label>
-
-          <label>
-            <span>Country</span>
-            <select id="country-filter">
-              <option value="">All countries</option>
-            </select>
-          </label>
+          <label><span>Topic</span><select data-filter="topic"><option value="">All</option></select></label>
+<label><span>Country</span><select data-filter="country"><option value="">All</option></select></label>
+<label><span>Institution</span><select data-filter="university"><option value="">All</option></select></label>
+<label><span>Degree level</span><select data-filter="degree"><option value="">All</option></select></label>
+<label><span>Year</span><select data-filter="year"><option value="">All</option></select></label>
+<label><span>Domain</span><select data-filter="domain"><option value="">All</option></select></label>
+<label><span>Project type</span><select data-filter="project_type"><option value="">All</option></select></label>
+<label><span>Hardware</span><select data-filter="hardware"><option value="">All</option></select></label>
+<label><span>Software</span><select data-filter="software"><option value="">All</option></select></label>
+<label><span>License</span><select data-filter="license"><option value="">All</option></select></label>
+<label><span>Available resource</span><select data-filter="resource"><option value="">All</option></select></label>
+<label><span>Listing type</span><select data-filter="kind"><option value="">All</option></select></label><label><span>Sort by</span><select id="sort-filter"><option value="newest">Newest</option><option value="rating">Highest rating</option><option value="likes">Most appreciated</option><option value="title">Title A–Z</option></select></label>
         </div>
 
         <div class="directory-meta">
@@ -84,7 +78,7 @@
         </a>
         <p>Build. Document. Share. Connect.</p>
       </div>
-      <div class="footer-links">
+      <div class="footer-links"><a href="partners.html">Partners</a><a href="template.html">Template</a><a href="policies.html">Policies</a><a href="account.html">Account</a>
         <a href="projects.html">Projects</a>
         <a href="join.html">Join</a>
         <a href="about.html">About</a>
@@ -97,7 +91,9 @@
     </div>
   </footer>
 
-  <script src="assets/js/common.js"></script>
+  <script src="assets/js/config.js"></script>
+<script src="assets/js/circle.js"></script>
+<script src="assets/js/common.js"></script>
   <script src="assets/js/projects.js"></script>
 </body>
 </html>
