@@ -18,8 +18,8 @@ for(const d of ['assets','data'])cpSync(d,'dist/'+d,{recursive:true});
 if(preview){
   for(const f of readdirSync('dist').filter(f=>f.endsWith('.html'))){
     const path='dist/'+f;
-    let html=readFileSync(path,'utf8').replace('<body>',`<body><aside style="background:#fff4c2;color:#583900;text-align:center;padding:10px;font-weight:600" role="status">${testAuth?'V3 invited-account test — example projects only. No real student data or submissions.':'V3 review preview — example projects only. Sign-in and submissions are disabled.'}</aside>`);
-    if(f==='join.html'||f==='partner-apply.html')html=html.replace(/<form\b[^>]*>/g,tag=>tag.replace(/\s+(?:data-netlify|netlify-honeypot|method|action)="[^"]*"/g,'')+'<fieldset disabled style="border:0;padding:0;margin:0;min-width:0">').replace(/<\/form>/g,'</fieldset></form>');
+    let html=readFileSync(path,'utf8').replace('<body>',`<body><aside style="background:#fff4c2;color:#583900;text-align:center;padding:10px;font-weight:600" role="status">${testAuth?'V3 invited-account test — fictional test data only. Do not enter real student or institution information.':'V3 review preview — example projects only. Sign-in and submissions are disabled.'}</aside>`);
+    if(f==='join.html'||f==='partner-apply.html')html=html.replace(/<form\b[^>]*>/g,tag=>tag.replace(/\s+(?:data-netlify|netlify-honeypot|method|action)="[^"]*"/g,'')+'<fieldset data-preview-fields disabled style="border:0;padding:0;margin:0;min-width:0">').replace(/<\/form>/g,'</fieldset></form>');
     writeFileSync(path,html);
   }
   writeFileSync('dist/_headers','/*\n  X-Robots-Tag: noindex, nofollow\n');
