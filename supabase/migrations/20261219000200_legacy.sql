@@ -1,0 +1,8 @@
+begin;
+insert into public.projects(legacy_id,data,example) values
+('smart-environment-monitor','{"title": "Smart Environment Monitor", "student": "Dinesh Sah", "university": "University of Oulu", "country": "Finland", "year": 2026, "topics": ["IoT", "Sensors", "Edge Computing"], "description": "Example IoT Circle project demonstrating the standard documentation workflow for a student IoT project.", "project_url": "https://github.com/Dineshksah/smart-environment-monitor", "repository": "https://github.com/Dineshksah/smart-environment-monitor"}'::jsonb,true),
+('intelligent-grain-assessment','{"title": "Intelligent Grain Assessment System", "student": "Demo Student", "university": "University of Oulu", "country": "Finland", "year": 2026, "topics": ["IoT", "Edge AI", "Computer Vision"], "description": "A prototype for automated grain inspection using embedded sensing, imaging, and edge intelligence.", "project_url": "#", "repository": "#"}'::jsonb,true),
+('smart-agriculture-node','{"title": "Low-Power Smart Agriculture Node", "student": "Demo Student", "university": "BITS Pilani", "country": "India", "year": 2026, "topics": ["LoRaWAN", "Sensors", "Embedded Systems"], "description": "A long-range sensing node for field monitoring with an emphasis on low power and practical deployment.", "project_url": "#", "repository": "#"}'::jsonb,true),
+('iotcircle-template-test','{"title": "otcircle-template-test", "student": "ddddd", "university": "ddddd", "country": "ss", "year": 2026, "topics": ["iot"], "description": "iot test", "project_url": "https://github.com/Dineshksah/iotcircle-template-test", "repository": "https://github.com/Dineshksah/iotcircle-template-test"}'::jsonb,true)
+on conflict(legacy_id) do nothing;
+commit;

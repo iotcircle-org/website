@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore student IoT projects from universities around the world.">
+  <title>Become a partner | IoT Circle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/v3.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">IC</span>
+        <span class="brand-text">IoT Circle</span>
+      </a>
+      <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+      <nav class="nav-links"><a  href="index.html">Home</a><a  href="projects.html">Projects</a><a  href="partners.html">Partners</a><a  href="template.html">Template</a><a  href="join.html">Submit</a><a  href="about.html">About</a><a  href="account.html">Account</a></nav>
+    </div>
+  </header>
+
+  <main><section class="page-hero"><div class="container"><h1>Become a partner</h1><p>Applications are reviewed by IoT Circle before any institutional name or logo is listed.</p></div></section><section class="section directory-section"><div class="container"><div class="v3-panel"><form name="partner-application" method="POST" action="/success.html" data-netlify="true" netlify-honeypot="bot-field"><input type="hidden" name="form-name" value="partner-application"><input type="hidden" name="policy_version" value="2026-12-19-v3"><p hidden><label>Leave blank<input name="bot-field"></label></p><label>Official institution name<input name="name" type="text" maxlength="250" required></label><label>Country<input name="country" type="text" maxlength="250" required></label><label>Official website<input name="website" type="url" maxlength="250" required></label><label>Department / programme<input name="department" type="text" maxlength="250" required></label><label>Coordinator full name<input name="coordinator" type="text" maxlength="250" required></label><label>Official role<input name="position" type="text" maxlength="250" required></label><label>Institutional email<input name="email" type="email" maxlength="250" required></label><label>Authorized official logo URL (optional)<input name="logo" type="url" maxlength="250" ></label><label>Public institution description<textarea name="description" maxlength="800" required></textarea></label><label>Why partner with IoT Circle?<textarea name="motivation" maxlength="1500" required></textarea></label><label class="checkbox-row"><input type="checkbox" name="authority" value="yes" required><span>I am authorized to represent this institution and have permission to publish its name and any supplied logo.</span></label><label class="checkbox-row"><input type="checkbox" name="terms" value="yes" required><span>I agree to the <a href="policies.html#partners">partner policy</a>, <a href="policies.html#terms">terms</a> and acknowledge the <a href="policies.html#privacy">privacy notice</a>.</span></label><button class="btn btn-primary" type="submit">Submit application</button></form></div></div></section></main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand footer-brand" href="index.html">
+          <span class="brand-mark">IC</span>
+          <span class="brand-text">IoT Circle</span>
+        </a>
+        <p>Build. Document. Share. Connect.</p>
+      </div>
+      <div class="footer-links"><a href="partners.html">Partners</a><a href="template.html">Template</a><a href="policies.html">Policies</a><a href="account.html">Account</a>
+        <a href="projects.html">Projects</a>
+        <a href="join.html">Join</a>
+        <a href="about.html">About</a>
+        <a href="https://github.com/iotcircle-org" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span id="year"></span> IoT Circle</span>
+      <span>Open by design.</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/config.js"></script>
+<script src="assets/js/circle.js"></script>
+<script src="assets/js/common.js"></script>
+  <script src="assets/js/partner-form.js"></script>
+</body>
+</html>

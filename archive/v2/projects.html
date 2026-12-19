@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore student IoT projects from universities around the world.">
+  <title>Projects | IoT Circle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <meta name="robots" content="noindex, nofollow">
+</head>
+<body>
+  <aside class="archive-banner" role="status"><strong>IoT Circle V2 archive</strong> · Preserved on 19 December 2026. Historical snapshot only — <a href="/">Go to the current IoT Circle ↗</a></aside>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">IC</span>
+        <span class="brand-text">IoT Circle</span>
+      </a>
+      <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a class="active" href="projects.html">Projects</a>
+        <a href="join.html">Join</a>
+        <a href="about.html">About</a>
+        <a class="btn btn-small btn-outline" href="https://github.com/iotcircle-org" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">Project directory</span>
+        <h1>Explore what students are building.</h1>
+        <p>Search by project, student, university, country, or technical topic.</p>
+      </div>
+    </section>
+
+    <section class="section directory-section">
+      <div class="container">
+        <div class="filter-panel">
+          <label class="search-wrap">
+            <span>Search</span>
+            <input id="project-search" type="search" placeholder="e.g. TinyML, LoRaWAN, agriculture, BITS..." autocomplete="off">
+          </label>
+
+          <label>
+            <span>Topic</span>
+            <select id="topic-filter">
+              <option value="">All topics</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Country</span>
+            <select id="country-filter">
+              <option value="">All countries</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="directory-meta">
+          <p><strong id="results-count">0</strong> projects found</p>
+          <button id="clear-filters" class="text-button">Clear filters</button>
+        </div>
+
+        <div id="project-list" class="project-grid"></div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <h3>No matching projects yet.</h3>
+          <p>Try another keyword or clear the filters.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand footer-brand" href="index.html">
+          <span class="brand-mark">IC</span>
+          <span class="brand-text">IoT Circle</span>
+        </a>
+        <p>Build. Document. Share. Connect.</p>
+      </div>
+      <div class="footer-links">
+        <a href="projects.html">Projects</a>
+        <a href="join.html">Join</a>
+        <a href="about.html">About</a>
+        <a href="https://github.com/iotcircle-org" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span id="year"></span> IoT Circle</span>
+      <span>Open by design.</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/projects.js"></script>
+</body>
+</html>
+

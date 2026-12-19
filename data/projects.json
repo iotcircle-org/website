@@ -12,7 +12,9 @@
     ],
     "description": "Example IoT Circle project demonstrating the standard documentation workflow for a student IoT project.",
     "project_url": "https://github.com/Dineshksah/smart-environment-monitor",
-    "repository": "https://github.com/Dineshksah/smart-environment-monitor"
+    "repository": "https://github.com/Dineshksah/smart-environment-monitor",
+    "legacy_id": "smart-environment-monitor",
+    "example": true
   },
   {
     "title": "Intelligent Grain Assessment System",
@@ -27,7 +29,9 @@
     ],
     "description": "A prototype for automated grain inspection using embedded sensing, imaging, and edge intelligence.",
     "project_url": "#",
-    "repository": "#"
+    "repository": "#",
+    "legacy_id": "intelligent-grain-assessment",
+    "example": true
   },
   {
     "title": "Low-Power Smart Agriculture Node",
@@ -42,7 +46,9 @@
     ],
     "description": "A long-range sensing node for field monitoring with an emphasis on low power and practical deployment.",
     "project_url": "#",
-    "repository": "#"
+    "repository": "#",
+    "legacy_id": "smart-agriculture-node",
+    "example": true
   },
   {
     "title": "otcircle-template-test",
@@ -55,6 +61,8 @@
     ],
     "description": "iot test",
     "project_url": "https://github.com/Dineshksah/iotcircle-template-test",
-    "repository": "https://github.com/Dineshksah/iotcircle-template-test"
+    "repository": "https://github.com/Dineshksah/iotcircle-template-test",
+    "legacy_id": "iotcircle-template-test",
+    "example": true
   }
 ]
