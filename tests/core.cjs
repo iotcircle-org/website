@@ -1,0 +1,7 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const root=path.join(__dirname,'..');
+function make(tag){return {tag,textContent:'',children:[],append(...items){this.children.push(...items)},setAttribute(){},addEventListener(){}};}
+const context={window:{IOT_CIRCLE_CONFIG:{}},document:{createElement:make},URL,fetch:async()=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(root,'data/projects.json'),'utf8'))}),console};
+vm.runInNewContext(fs.readFileSync(path.join(root,'assets/js/circle.js'),'utf8'),context);
+const c=context.window.Circle;
+(async()=>{assert.equal(c.safeUrl('javascript:alert(1)'),null);assert.equal(c.safeUrl('https://name:password@example.org'),null);assert.equal(c.safeUrl('https://example.org'),'https://example.org/');assert.equal(JSON.stringify(c.list('IoT, Edge AI')),'["IoT","Edge AI"]');const p=await c.projects();assert.equal(p.length,4);assert(p.every(r=>r.example));assert.equal(p[0].id,'smart-environment-monitor');const unsafe=c.card({...p[0],title:'<img onerror=alert(1)>',repository:'javascript:alert(1)'});const flat=(x)=>[x,...(x.children||[]).flatMap(flat)];assert(flat(unsafe).some(n=>n.textContent==='<img onerror=alert(1)>'));assert(!flat(unsafe).some(n=>n.href==='javascript:alert(1)'));console.log('PASS: URL allowlist, list parsing, fallback data, project identifier, safe text rendering.');})().catch(e=>{console.error(e);process.exit(1)});
