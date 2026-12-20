@@ -11,7 +11,7 @@
  let a;try{a=await C.account();}catch(e){if(!wasCallback)throw e; a=null;}
  el.replaceChildren();
  if(linkError||confirmHash){history.replaceState(null,'',location.pathname);}
- if(confirmHash&&/^[a-f0-9]{64}$/i.test(confirmHash)){
+ if(confirmHash&&/^(?:[a-f0-9]{56}|[a-f0-9]{64})$/i.test(confirmHash)){
    const p=panel('Confirm email sign-in');p.append(node('p','Click Continue sign-in to finish signing in. The link is not used until you confirm.'));
    const feedback=node('p');feedback.setAttribute('role','status');
    p.append(button('Continue sign-in',async()=>{try{const result=await get(c.auth.verifyOtp({token_hash:confirmHash,type:'email'}));if(!result.session)throw Error('No session');location.replace(location.pathname);}catch{C.status(feedback,'This link has expired or was already used. Request a new sign-in email on the Account page.',true);}},'btn btn-primary'),feedback,local('Return to Account','account.html'));el.append(p);return;
