@@ -145,7 +145,7 @@
 
                 <label>
                   <span>Country *</span>
-                  <input type="text" name="country" placeholder="Country" required>
+                  <input type="text" name="country" list="country-options" placeholder="Type or select a country" autocomplete="country-name" aria-describedby="country-help" required><datalist id="country-options"></datalist><small id="country-help">Start typing to choose a country from the list.</small>
                 </label>
 
                 <label>
