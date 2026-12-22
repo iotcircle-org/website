@@ -11,7 +11,7 @@ insert into public.profiles(id,display_name,role) values
  ('10000000-0000-4000-8000-000000000013','Test Member','member'),
  ('10000000-0000-4000-8000-000000000014','Unverified Member','member');
 insert into public.policy_acceptances(user_id,policy_version)
-select id,'2026-12-19-v3' from public.profiles where id::text like '10000000-0000-4000-8000-00000000001%';
+select id,'2026-12-22-v3.1' from public.profiles where id::text like '10000000-0000-4000-8000-00000000001%';
 insert into circle_private.admin_managers(user_id) values('10000000-0000-4000-8000-000000000011');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000012',true);

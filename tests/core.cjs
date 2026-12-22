@@ -29,4 +29,13 @@ field.value='finland';fieldEvents.input();fieldEvents.blur();assert.equal(field.
 field.value='unlisted country';fieldEvents.input();let blocked=false;formEvents.submit({preventDefault(){blocked=true}});assert(blocked);
 context.fetch=async()=>({ok:true,json:async()=>[{...p[0],country:'finland'},{...p[1],country:' Finland '}]});
 assert.equal(new Set((await c.projects()).map(r=>r.country)).size,1);assert.equal((await c.projects())[0].country,'Finland');
+
+assert.equal(c.httpsError('https://example.com'),'');
+assert.equal(c.httpsError(''),'');
+for(const invalid of ['http://example.com','example.com','javascript:alert(1)','https://user:pass@example.com','https://exa mple.com'])assert.match(c.httpsError(invalid),/https:\/\//);
+assert.equal(c.fieldMessage({name:'demo',type:'url',value:'example.com',validity:{typeMismatch:true}}).startsWith('Demo video URL:'),true);
+assert.match(c.fieldMessage({name:'video_seconds',type:'number',min:'120',validity:{rangeUnderflow:true}}),/120 seconds/);
+const names=c.institutionOptions([['finland','University of Oulu'],['Finland','university of oulu'],['India','Other University']], 'FINLAND');
+assert.equal(JSON.stringify(names),'["University of Oulu"]');
+
 console.log('PASS: URL allowlist, list parsing, fallback data, safe rendering, country suggestions, canonicalization, validation and mixed-case deduplication, category covers and project resource links.');})().catch(e=>{console.error(e);process.exit(1)});
