@@ -17,6 +17,11 @@ for file in root.glob('assets/js/*.js'):
 for file in ('join.html','partner-apply.html'):
  tree=page(file);assert tree.xpath('//input[@name="country" and @list="country-options" and @required]');assert tree.xpath('//datalist[@id="country-options"]')
 join=page('join.html')
+assert join.xpath('//input[@name="university" and @list="university-options"]')
+assert join.xpath('//datalist[@id="university-options"]')
+for filename in ('join.html','partner-apply.html'):
+ assert page(filename).xpath('//div[contains(@class,"form-actions")]//button[@type="submit"]')
+assert len(page('partner-apply.html').xpath('//div[contains(@class,"checkbox-group")]//input[@type="checkbox"]'))==2
 for field in ('demo','video_seconds','software_license','documentation_license','hardware_license','license_url','terms','rights','project_url'):
  assert join.xpath(f'//*[@name="{field}" and @required]'),field
 assert join.xpath('//input[@name="video_seconds"]/@min')==['120']
