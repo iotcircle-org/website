@@ -14,6 +14,8 @@ for file in root.glob('*.html'):
   if href.endswith('.html') and not href.startswith('https://'): assert (root/href).is_file(),(file,href)
 for file in root.glob('assets/js/*.js'):
  subprocess.run(['node','--check',str(file)],check=True)
+for file in ('join.html','partner-apply.html'):
+ tree=page(file);assert tree.xpath('//input[@name="country" and @list="country-options" and @required]');assert tree.xpath('//datalist[@id="country-options"]')
 join=page('join.html')
 for field in ('demo','video_seconds','software_license','documentation_license','hardware_license','license_url','terms','rights','project_url'):
  assert join.xpath(f'//*[@name="{field}" and @required]'),field
