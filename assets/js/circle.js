@@ -76,7 +76,7 @@
     const nodes=node('div',undefined,'cover-nodes');for(let i=0;i<4;i++)nodes.append(node('i'));art.append(nodes);
     cover.append(art,node('span',theme.label,'cover-label'));
     if(config.publicLaunch&&coverPattern.test(p.cover_path||'')){
-      const img=node('img',undefined,'project-cover-photo');img.alt='Project photograph';img.loading='lazy';img.referrerPolicy='no-referrer';img.hidden=true;
+      const img=node('img',undefined,'project-cover-photo');img.alt='Project photograph';img.loading='eager';img.referrerPolicy='no-referrer';img.hidden=true;
       cover.prepend(img);coverUrl(p.cover_path).then(url=>{if(!url)return;img.onload=()=>{img.hidden=false;art.hidden=true;cover.classList.add('has-photo');};img.src=url;}).catch(()=>{});
     }
     return cover;
