@@ -4,8 +4,26 @@
  const field=(label,value)=>{const p=node('p');p.append(node('strong',label+': '),document.createTextNode(value||'Not provided'));return p;};
  const run=async()=>{el.textContent='Loading…';try{
  const id=new URLSearchParams(location.search).get('id'),p=(await C.projects()).find(x=>x.id===id);if(!p)throw Error('Project not found or no longer published.');
- document.title=p.title+' | IoT Circle';el.replaceChildren(local('← All projects','projects.html'));const summary=panel(p.title);if(p.example)summary.append(node('p','Example / test listing. License and authorship have not been independently verified.','notice'));summary.append(node('p',[p.student,p.authors,p.university,p.country,p.year].filter(Boolean).join(' · '),'muted'),node('p',p.description),field('Domain',p.domain),field('Degree',p.degree),field('Project type',p.project_type),field('Topics',list(p.topics).join(', ')),field('Hardware',list(p.hardware).join(', ')),field('Software',list(p.software).join(', ')));
- const actions=node('div',undefined,'v3-actions');for(const [k,label] of Object.entries({project_url:'Documentation ↗',repository:'Repository ↗',demo:'Demo video ↗',thesis:'Thesis ↗',dataset:'Dataset ↗',resume:'Resume ↗',doi:'DOI ↗',orcid:'ORCID ↗'}))if(C.safeUrl(p[k]))actions.append(link(label,p[k],'btn btn-secondary'));summary.append(actions);el.append(summary);
+ document.title=p.title+' | IoT Circle';el.replaceChildren(local('← All projects','projects.html','text-link detail-back'));
+ const summary=node('section',undefined,'v3-panel project-detail-hero'),hero=node('div',undefined,'detail-hero-grid'),copy=node('div',undefined,'detail-hero-copy');
+ const meta=node('div',undefined,'detail-meta');meta.append(node('span',C.normalizeCountry(p.country),'project-country'),node('span',p.year||'','project-year'));
+ if(p.example||C.config.testAuth)meta.append(node('span',p.example?'Example / test entry':'Test project','tag example-tag'));
+ copy.append(meta,node('h1',p.title),node('p',[p.student,...list(p.authors),p.university].filter(Boolean).join(' · '),'project-owner'),node('p',p.description||'','detail-description'));
+ const mainLinks=node('div',undefined,'v3-actions detail-main-actions');
+ for(const [k,label] of Object.entries({project_url:'Open documentation ↗',repository:'Repository ↗',demo:'Demo video ↗'}))if(C.safeUrl(p[k]))mainLinks.append(link(label,p[k],k==='project_url'?'btn btn-primary':'btn btn-secondary'));
+ if(mainLinks.children.length)copy.append(mainLinks);
+ hero.append(copy,C.projectCover(p));summary.append(hero);
+ if(p.example)summary.append(node('p','Example / test listing. License and authorship have not been independently verified.','notice'));
+ else if(C.config.testAuth)summary.append(node('p','Fictional test submission. Resource links may be example.com placeholders, not actual project documentation.','notice'));
+ el.append(summary);
+ const technical=panel('Technical details'),specs=node('dl',undefined,'detail-specs');
+ for(const [label,value] of [['Application domain',p.domain],['Degree level',p.degree],['Project type',p.project_type]])if(value){const cell=node('div');cell.append(node('dt',label),node('dd',value));specs.append(cell);}
+ if(specs.children.length)technical.append(specs);
+ for(const [label,values] of [['Topics',list(p.topics)],['Hardware',list(p.hardware)],['Software',list(p.software)]])if(values.length){const group=node('div',undefined,'detail-tech-group'),tags=node('div',undefined,'tag-row');values.forEach(t=>tags.append(node('span',t,'tag')));group.append(node('h3',label),tags);technical.append(group);}
+ const extraLinks=node('div',undefined,'v3-actions');
+ for(const [k,label] of Object.entries({thesis:'Thesis ↗',dataset:'Dataset ↗',resume:'Resume ↗',doi:'DOI ↗',orcid:'ORCID ↗'}))if(C.safeUrl(p[k]))extraLinks.append(link(label,p[k],'btn btn-secondary'));
+ if(extraLinks.children.length)technical.append(extraLinks);
+ if(technical.children.length>1)el.append(technical);
  const citation=panel('Cite this project');const names=[p.student,...list(p.authors)].filter(Boolean);const url=C.safeUrl(p.doi)||C.safeUrl(p.project_url)||C.safeUrl(p.repository)||location.href;
  const bib=s=>String(s||'').replace(/[{}\\%]/g,'');const formats={APA:names.join(', ')+'. ('+(p.year||'n.d.')+'). '+p.title+'. IoT Circle. '+url,IEEE:names.join(', ')+', “'+p.title+'”, IoT Circle, '+(p.year||'n.d.')+'. [Online]. Available: '+url,BibTeX:'@misc{iotcircle_'+String(p.id).replace(/[^a-zA-Z0-9]/g,'_')+',\n  author = {'+names.map(bib).join(' and ')+'},\n  title = {'+bib(p.title)+'},\n  year = {'+bib(p.year)+'},\n  url = {'+bib(url)+'}\n}'};
  const select=node('select');Object.keys(formats).forEach(f=>{let o=node('option',f);o.value=f;select.append(o);});const pre=node('pre',formats.APA,'citation');select.onchange=()=>pre.textContent=formats[select.value];citation.append(select,pre,button('Copy citation',async()=>{await navigator.clipboard.writeText(pre.textContent);alert('Citation copied.');}));citation.append(field('Software license',p.software_license),field('Documentation license',p.documentation_license),field('Hardware license',p.hardware_license));if(C.safeUrl(p.license_url))citation.append(link('License notices ↗',p.license_url));citation.append(node('p','Check the original repository and credit all authors. A citation is not a substitute for license compliance.','muted'));el.append(citation);
