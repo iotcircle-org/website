@@ -43,7 +43,24 @@
  get(c.from('project_submissions').select('*').eq('user_id',a.user.id).order('created_at',{ascending:false})),get(c.from('partner_applications').select('*').eq('user_id',a.user.id).order('created_at',{ascending:false})),get(c.from('notifications').select('*').order('created_at',{ascending:false})),get(c.from('bookmarks').select('project_id')),get(c.from('ratings').select('project_id,stars').eq('user_id',a.user.id)),get(c.from('comments').select('project_id,body,status').eq('user_id',a.user.id)),rpc('coordinator_projects'),C.projects()]);
  const projectMap=new Map(projects.map(p=>[p.id,p]));
  const section=(name,rows,render)=>{const p=panel(name);if(!rows.length)p.append(node('p','Nothing here yet.','muted'));for(const r of rows)p.append(render(r));el.append(p);return p;};
- section('Project submissions',subs,r=>{const d=node('article',undefined,'comment');d.append(node('strong',r.data.title+' · '+r.status),node('p',r.review_note||'Awaiting review if pending.'));return d;}).append(local('Submit another project','join.html#submit'));
+ const inbox=await rpc('team_actions',{p_id:null,p_action:'list'});
+ if(inbox.length)section('Team invitations',inbox,r=>{
+   const d=node('article',undefined,'comment');
+   d.append(node('strong',r.title+' · Lead · '+r.lead),node('p','Teammate '+r.slot+' · '+r.contribution),node('p',r.confirmed?'Confirmed':'Waiting for confirmation'));
+   const respond=(label,action)=>button(label,async()=>{
+     if(!confirm(label+' for '+r.title+'?'))return;
+     await rpc('team_actions',{p_id:r.id,p_action:action});location.reload();
+   });
+   if(r.mine&&r.slot===1)d.append(respond('Cancel submission','cancel'));
+   if(!r.mine&&!r.confirmed){
+     d.append(C.link('Review repository',r.repository),node('p','Accept to publish your profile name ('+a.profile.display_name+') and the contribution above if approved. Declining closes this submission.'),respond('Decline','decline'),respond('Accept credit','accept'));
+   }
+   return d;
+ });
+ const mine=await get(c.from('project_authors').select('project_id').eq('user_id',a.user.id));
+ const published=mine.map(row=>projectMap.get(row.project_id)).filter(Boolean);
+ if(published.length)section('My published projects',published,r=>local(r.title,'project.html?id='+encodeURIComponent(r.id)));
+ section('Project submissions',subs,r=>{const d=node('article',undefined,'comment');d.append(node('strong',r.data.title+' · '+(r.status==='pending'&&r.data.team_pending?'Waiting for teammates':r.status)),node('p',r.review_note||(r.data.team_pending?'Check Team invitations above. Cancel and resubmit to correct an address.':'Awaiting review if pending.')));return d;}).append(local('Submit another project','join.html#submit'));
  section('Partner applications',apps,r=>{const d=node('article',undefined,'comment');d.append(node('strong',r.data.name+' · '+r.status),node('p',r.review_note||''));return d;}).append(local('Apply as partner','partner-apply.html'));
  section('Saved projects',bookmarks,r=>local(projectMap.get(r.project_id)?.title||'Project unavailable','project.html?id='+encodeURIComponent(r.project_id),'btn btn-secondary'));
  section('My ratings',ratings,r=>local((projectMap.get(r.project_id)?.title||'Project')+' · '+r.stars+' ★','project.html?id='+encodeURIComponent(r.project_id),'btn btn-secondary'));

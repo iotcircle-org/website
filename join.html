@@ -179,7 +179,14 @@
                   <small>Maximum 800 characters.</small>
                 </label>
 
-                <label><span>Additional authors (names, with permission)</span><input name="authors" maxlength="400"></label><label><span>Degree level *</span><select name="degree" required><option value="">Select</option><option>Bachelor</option><option>Master</option><option>Doctoral</option><option>Other</option></select></label><label><span>Application domain *</span><select name="domain" required><option value="">Select</option><option>Smart agriculture</option><option>Healthcare</option><option>Industrial IoT</option><option>Smart cities</option><option>Environment</option><option>Energy</option><option>Edge AI</option><option>Networks</option><option>Other</option></select></label><label><span>Project type *</span><select name="project_type" required><option value="">Select</option><option>Course project</option><option>Bachelor thesis</option><option>Master thesis</option><option>Doctoral research</option><option>Research prototype</option><option>Other</option></select></label><label>
+                <label><span>Who built this project?</span><select id="project-mode"><option value="solo">Individual</option><option value="group">Group</option></select></label>
+                <div id="team-editor" hidden>
+                 <p>Submit once as lead. Each teammate must already have a verified account. Check each address carefully. A typo can leave an invitation pending. Ask teammates to open Account to confirm. No email will be sent.</p>
+                 <label>Your public contribution *<input required maxlength="240" disabled placeholder="Designed and calibrated the sensor board"></label>
+                 <div id="team-rows"></div>
+                 <button id="team-add" type="button" class="btn btn-secondary">+ Add teammate</button>
+                 <p>Up to nine teammates. Only names and contributions appear in team credits. Leave emails out of public fields.</p>
+                </div><label><span>Degree level *</span><select name="degree" required><option value="">Select</option><option>Bachelor</option><option>Master</option><option>Doctoral</option><option>Other</option></select></label><label><span>Application domain *</span><select name="domain" required><option value="">Select</option><option>Smart agriculture</option><option>Healthcare</option><option>Industrial IoT</option><option>Smart cities</option><option>Environment</option><option>Energy</option><option>Edge AI</option><option>Networks</option><option>Other</option></select></label><label><span>Project type *</span><select name="project_type" required><option value="">Select</option><option>Course project</option><option>Bachelor thesis</option><option>Master thesis</option><option>Doctoral research</option><option>Research prototype</option><option>Other</option></select></label><label>
                   <span>Technical topics *</span>
                   <input type="text" name="topics" placeholder="e.g. IoT, TinyML, LoRaWAN, Edge AI" required>
                   <small>Separate topics with commas.</small>

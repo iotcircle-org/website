@@ -24,6 +24,11 @@
  for(const [k,label] of Object.entries({thesis:'Thesis ↗',dataset:'Dataset ↗',resume:'Resume ↗',doi:'DOI ↗',orcid:'ORCID ↗'}))if(C.safeUrl(p[k]))extraLinks.append(link(label,p[k],'btn btn-secondary'));
  if(extraLinks.children.length)technical.append(extraLinks);
  if(technical.children.length>1)el.append(technical);
+ if(Array.isArray(p.team)){
+   const credits=panel('Team contributions');
+   p.team.forEach((person,i)=>credits.append(field(person.name+(i?'':' (lead)'),person.contribution)));
+   el.append(credits);
+ }
  const citation=panel('Cite this project');const names=[p.student,...list(p.authors)].filter(Boolean);const url=C.safeUrl(p.doi)||C.safeUrl(p.project_url)||C.safeUrl(p.repository)||location.href;
  const bib=s=>String(s||'').replace(/[{}\\%]/g,'');const formats={APA:names.join(', ')+'. ('+(p.year||'n.d.')+'). '+p.title+'. IoT Circle. '+url,IEEE:names.join(', ')+', “'+p.title+'”, IoT Circle, '+(p.year||'n.d.')+'. [Online]. Available: '+url,BibTeX:'@misc{iotcircle_'+String(p.id).replace(/[^a-zA-Z0-9]/g,'_')+',\n  author = {'+names.map(bib).join(' and ')+'},\n  title = {'+bib(p.title)+'},\n  year = {'+bib(p.year)+'},\n  url = {'+bib(url)+'}\n}'};
  const select=node('select');Object.keys(formats).forEach(f=>{let o=node('option',f);o.value=f;select.append(o);});const pre=node('pre',formats.APA,'citation');select.onchange=()=>pre.textContent=formats[select.value];citation.append(select,pre,button('Copy citation',async()=>{await navigator.clipboard.writeText(pre.textContent);alert('Citation copied.');}));citation.append(field('Software license',p.software_license),field('Documentation license',p.documentation_license),field('Hardware license',p.hardware_license));if(C.safeUrl(p.license_url))citation.append(link('License notices ↗',p.license_url));citation.append(node('p','Check the original repository and credit all authors. A citation is not a substitute for license compliance.','muted'));el.append(citation);
