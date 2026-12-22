@@ -1,6 +1,8 @@
 (() => {
   const config=window.IOT_CIRCLE_CONFIG||{}, configured=Boolean(config.url&&config.key);
   let init;
+  const policyVersion=config.policyVersion||'2026-12-19-v3';
+  const coverBucket='iotcircle-project-covers',coverPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.]jpg$/;
   const $=s=>document.querySelector(s);
   function node(tag, text, cls){const n=document.createElement(tag); if(text!==undefined)n.textContent=String(text); if(cls)n.className=cls; return n;}
   function safeUrl(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}}
@@ -34,7 +36,7 @@
   async function get(q){const {data,error}=await q;if(error)throw Error(error.message);return data;}
   async function rpc(name,args={}){const c=await db();if(!c)throw Error('Community services are not configured.');return get(c.rpc(name,args));}
   async function session(){const c=await db();if(!c)return null;return (await get(c.auth.getSession())).session;}
-  async function account(){const c=await db();const s=await session();if(!s)return null;const p=await get(c.from('profiles').select('*').eq('id',s.user.id).maybeSingle());const accepted=await get(c.from('policy_acceptances').select('policy_version').eq('user_id',s.user.id).eq('policy_version','2026-12-19-v3').maybeSingle());return {user:s.user,profile:p,ready:!!p&&!p.suspended&&!!accepted};}
+  async function account(){const c=await db();const s=await session();if(!s)return null;const p=await get(c.from('profiles').select('*').eq('id',s.user.id).maybeSingle());const accepted=await get(c.from('policy_acceptances').select('policy_version').eq('user_id',s.user.id).eq('policy_version',policyVersion).maybeSingle());return {user:s.user,profile:p,ready:!!p&&!p.suspended&&!!accepted};}
   function requireNotice(parent,a){if(a?.ready)return true;parent.append(node('p',configured?'Sign in and complete your profile to participate.':'Community accounts are not connected yet. Project browsing remains available.','notice'));if(configured)parent.append(local('Sign in / complete profile','account.html','btn btn-primary'));return false;}
   async function projects(){
     if(configured){const c=await db();const [rows,stats]=await Promise.all([get(c.from('projects').select('id,data,institution_id,example,published_at,legacy_id').eq('published',true).order('published_at',{ascending:false})),rpc('project_stats')]);const map=new Map(stats.map(x=>[x.project_id,x]));return rows.map(r=>({...r.data,country:normalizeCountry(r.data.country),id:r.id,example:r.example,institution_id:r.institution_id,published_at:r.published_at,stats:map.get(r.id)||{}}));}
@@ -72,7 +74,12 @@
     const art=node('div',undefined,'cover-art');art.setAttribute('aria-hidden','true');
     art.append(node('span',undefined,'cover-ring ring-outer'),node('span',undefined,'cover-ring ring-inner'),node('span',theme.symbol,'cover-symbol'));
     const nodes=node('div',undefined,'cover-nodes');for(let i=0;i<4;i++)nodes.append(node('i'));art.append(nodes);
-    cover.append(art,node('span',theme.label,'cover-label'));return cover;
+    cover.append(art,node('span',theme.label,'cover-label'));
+    if(config.publicLaunch&&coverPattern.test(p.cover_path||'')){
+      const img=node('img',undefined,'project-cover-photo');img.alt='Project photograph';img.loading='lazy';img.referrerPolicy='no-referrer';img.hidden=true;
+      cover.prepend(img);coverUrl(p.cover_path).then(url=>{if(!url)return;img.onload=()=>{img.hidden=false;art.hidden=true;cover.classList.add('has-photo');};img.src=url;}).catch(()=>{});
+    }
+    return cover;
   }
   function card(p){
     const a=node('article',undefined,'project-card project-tile'),body=node('div',undefined,'project-tile-body');
@@ -94,10 +101,39 @@
   }
   function status(el,message,error=false){el.textContent=message;el.className=error?'notice error':'notice';}
   function formData(form){return Object.fromEntries(new FormData(form));}
-  async function submitForm(form,rpcName){setupCountryPicker(form);form.querySelectorAll('input[type=url]').forEach(i=>i.pattern='https://[^\\s]+');const feedback=node('p','', 'notice');feedback.setAttribute('role','status');form.prepend(feedback);if(config.readOnly||(config.preview&&!config.testAuth)){form.addEventListener('submit',e=>e.preventDefault());status(feedback,'Submissions are not open yet. Please do not enter personal information.');return;}if(!configured){status(feedback,'Submissions use the existing Netlify review process until accounts are connected.');return;}
-    let a;const submit=form.querySelector('[type=submit]');submit.disabled=true;const ready=account().then(x=>{a=x;return x;}).catch(e=>{status(feedback,e.message,true);return null;});
-    ready.then(()=>{if(a?.ready){status(feedback,config.testAuth?'Invited-account test: use fictional names and example.com links only. Start the project or institution name with TEST. Your submission stays in staging.':'Signed in. Your submission will appear in your account for review.');if(config.testAuth)form.querySelector('[data-preview-fields]').disabled=false;}else {status(feedback,'Please sign in and complete your profile before submitting.');feedback.append(document.createTextNode(' '),local('Open account','account.html'));}submit.disabled=false;});
-    form.addEventListener('submit',async e=>{e.preventDefault();const submit=form.querySelector('[type=submit]');submit.disabled=true;try{await ready;if(!a?.ready)throw Error('Sign in and complete your profile first.');const data=formData(form);data.country=selectedCountry(data.country);if(!data.country)throw Error('Select a country from the list.');if(data['bot-field'])throw Error('Submission blocked.');delete data['bot-field'];delete data['form-name'];if(config.testAuth){const name=data.title||data.name||'';if(!/^TEST\b/i.test(name))throw Error('Begin the project or institution name with TEST.');if(!/@example\.(com|org|net)$/i.test(data.email||''))throw Error('Use a fictional contact address at example.com, example.org or example.net.');for(const input of form.querySelectorAll('input[type=url]')){if(input.value&&!/^example\.(com|org|net)$/i.test(new URL(input.value).hostname))throw Error('Use fictional example.com, example.org or example.net resource URLs.');}}await rpc(rpcName,{p_data:data});form.reset();status(feedback,'Submitted for review. Check your account for status.');feedback.scrollIntoView({block:'center'});}catch(e){status(feedback,e.message,true);feedback.scrollIntoView({block:'center'});}finally{submit.disabled=false;}});
+  async function coverUrl(path){
+    if(!coverPattern.test(path||'')||!configured)return null;
+    const c=await db(),data=await get(c.storage.from(coverBucket).createSignedUrl(path,600));
+    const url=safeUrl(data?.signedUrl);if(!url||new URL(url).origin!==new URL(config.url).origin)return null;
+    return url;
   }
-  window.Circle={config,configured,$,node,link,local,button,list,safeUrl,db,get,rpc,session,account,requireNotice,projects,card,projectTheme,projectCover,status,formData,submitForm,normalizeCountry,selectedCountry};
+  async function prepareCover(file){
+    if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size<1||file.size>2097152)throw Error('Choose a JPG, PNG or WebP image up to 2 MB.');
+    let image;
+    try{image=await createImageBitmap(file);if(image.width*image.height>40000000)throw Error('Image dimensions are too large.');
+      const scale=Math.min(1,1280/Math.max(image.width,image.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#101827';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.84));if(!blob||blob.type!=='image/jpeg'||blob.size>2097152)throw Error('Image could not be converted.');return blob;
+    }finally{image?.close();}
+  }
+  async function submitForm(form,rpcName){
+    setupCountryPicker(form);form.querySelectorAll('input[type=url]').forEach(i=>i.pattern='https://[^\\s]+');
+    const feedback=node('p','', 'notice');feedback.setAttribute('role','status');form.prepend(feedback);
+    if(config.readOnly||(config.preview&&!config.testAuth)){form.addEventListener('submit',e=>e.preventDefault());status(feedback,'Submissions are not open yet. Please do not enter personal information.');return;}
+    if(!configured){status(feedback,'Submissions use the existing Netlify review process until accounts are connected.');return;}
+    const fieldset=form.querySelector('[data-preview-fields]'),coverControls=form.querySelector('[data-cover-upload]'),file=coverControls?.querySelector('input[type=file]'),rights=coverControls?.querySelector('[name=cover_rights]'),preview=coverControls?.querySelector('img');
+    let previewUrl;const clearPreview=()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;if(preview){preview.hidden=true;preview.removeAttribute('src');}};
+    if(config.publicLaunch&&file){coverControls.hidden=false;file.disabled=false;rights.disabled=false;file.addEventListener('change',()=>{clearPreview();rights.checked=false;rights.required=!!file.files[0];file.setCustomValidity('');const f=file.files[0];if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>2097152||f.size===0){file.setCustomValidity('Choose a JPG, PNG or WebP image up to 2 MB.');file.reportValidity();return;}previewUrl=URL.createObjectURL(f);preview.src=previewUrl;preview.hidden=false;});}
+    let a;const submit=form.querySelector('[type=submit]');submit.disabled=true;
+    const ready=account().then(x=>{a=x;return x;}).catch(e=>{status(feedback,e.message,true);return null;});
+    ready.then(()=>{if(a?.ready){status(feedback,config.testAuth?'Invited-account test: use fictional names and example.com links only. Start the project or institution name with TEST. Your submission stays in staging.':'Signed in. Your submission will appear in your account for review.');if(fieldset)fieldset.disabled=false;submit.disabled=false;}else {status(feedback,'Please sign in and complete your profile before submitting.');feedback.append(document.createTextNode(' '),local('Open account','account.html'));}});
+    let busy=false;
+    form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;submit.disabled=true;let uploaded=null,client=null;
+      try{await ready;if(!a?.ready)throw Error('Sign in and complete your profile first.');const data=formData(form);const photo=data.cover_file;delete data.cover_file;data.country=selectedCountry(data.country);if(!data.country)throw Error('Select a country from the list.');if(data['bot-field'])throw Error('Submission blocked.');delete data['bot-field'];delete data['form-name'];data.policy_version=policyVersion;
+        if(config.testAuth){const name=data.title||data.name||'';if(!/^TEST\b/i.test(name))throw Error('Begin the project or institution name with TEST.');if(!/@example\.(com|org|net)$/i.test(data.email||''))throw Error('Use a fictional contact address at example.com, example.org or example.net.');for(const input of form.querySelectorAll('input[type=url]'))if(input.value&&!/^example\.(com|org|net)$/i.test(new URL(input.value).hostname))throw Error('Use fictional example.com, example.org or example.net resource URLs.');}
+        if(config.publicLaunch&&photo?.size){if(data.cover_rights!=='yes')throw Error('Confirm permission to publish the photo.');const blob=await prepareCover(photo);client=await db();uploaded=crypto.randomUUID()+'.jpg';await get(client.storage.from(coverBucket).upload(uploaded,blob,{contentType:'image/jpeg',upsert:false,cacheControl:'60'}));data.cover_path=uploaded;}
+        await rpc(rpcName,{p_data:data});uploaded=null;form.reset();clearPreview();if(rights)rights.required=false;status(feedback,'Submitted for review. Check your account for status.');feedback.scrollIntoView({block:'center'});
+      }catch(e){if(uploaded&&client)try{await client.storage.from(coverBucket).remove([uploaded]);}catch{}status(feedback,e.message,true);feedback.scrollIntoView({block:'center'});}finally{busy=false;submit.disabled=!a?.ready;}
+    });
+  }
+  window.Circle={config,configured,$,node,link,local,button,list,safeUrl,db,get,rpc,session,account,requireNotice,projects,card,projectTheme,projectCover,coverUrl,prepareCover,policyVersion,status,formData,submitForm,normalizeCountry,selectedCountry};
 })();
