@@ -15,10 +15,30 @@ const assert=require('node:assert/strict');
  await page.getByText('View project',{exact:true}).click();await page.getByRole('heading',{name:'Cite this project'}).waitFor();
  assert.match(await page.locator('.citation').textContent(),/Low-Power Smart Agriculture/);
  assert.equal(await page.getByText('Community feedback is disabled on examples and test entries.').count(),1);
- await page.goto(base+'join.html');assert.equal(await page.locator('input[name=video_seconds]').getAttribute('min'),'120');
+ // Mixed-case country values must yield a single selector entry and the same two cards.
+ const data=require('../data/projects.json').map(p=>({...p}));
+ data[1].country='  finland ';
+ await page.route('**/data/projects.json',r=>r.fulfill({json:data}));
+ await page.goto(base+'projects.html?country=finland');
+ await page.locator('.project-card').first().waitFor();
+ assert.equal(await page.locator('[data-filter=country]').inputValue(),'Finland');
+ assert.equal(await page.locator('[data-filter=country] option[value=Finland]').count(),1);
+ assert.equal(await page.locator('.project-card').count(),2);
+ assert.deepEqual(await page.locator('.project-card .project-country').allTextContents(),['Finland','Finland']);
+ await page.unroute('**/data/projects.json');
+ async function checkCountryForm(){
+   const country=page.locator('input[name=country]');
+   assert.equal(await page.locator('#country-options option').count(),249);
+   assert.equal(await page.locator('#country-options option[value=Finland]').count(),1);
+   await country.fill('Finlnd');assert.equal(await country.evaluate(e=>e.validity.customError),true);
+   await country.fill('finland');await country.press('Tab');assert.equal(await country.inputValue(),'Finland');
+   assert.equal(await country.evaluate(e=>e.checkValidity()),true);
+   await country.fill('India');await country.press('Tab');assert.equal(await country.inputValue(),'India');
+ }
+ await page.goto(base+'join.html');await checkCountryForm();assert.equal(await page.locator('input[name=video_seconds]').getAttribute('min'),'120');
  assert.equal(await page.locator('input[name=terms]').getAttribute('required'),'');
  assert.equal(await page.locator('form[name=project-submission]').getAttribute('data-netlify'),'true');
- await page.goto(base+'partner-apply.html');assert.equal(await page.locator('form[name=partner-application]').count(),1);
+ await page.goto(base+'partner-apply.html');await checkCountryForm();assert.equal(await page.locator('form[name=partner-application]').count(),1);
  await page.goto(base+'partners.html');await page.getByText('No verified partner institutions are listed yet.').waitFor();
  await page.goto(base+'account.html');await page.getByText('Community accounts are not connected yet.',{exact:false}).waitFor();
  await page.goto(base+'admin.html');await page.getByText('Administrator account required.').waitFor();
