@@ -30,4 +30,12 @@ assert "primary key(project_id,user_id)" in schema and "Authors cannot rate thei
 assert "policy_version='2026-12-19-v3'" in schema
 assert "p_data->>'video_seconds'" in schema and '::int<120' in schema
 assert "status='approved'" in schema and 'circle_private.require_admin()' in schema
+assert join.xpath('//input[@name="cover_file" and @type="file" and @disabled]')
+assert join.xpath('//input[@name="cover_rights"]')
+launch=(root/'supabase/launch/public_launch_v31.sql').read_text()
+assert "false,2097152,array['image/jpeg']" in launch
+assert "where published and not example and data->>'cover_path'=p_name" in launch
+assert "owner_id=auth.uid()::text" in launch and "circle_private.valid_cover(p_data->>'cover_path',auth.uid())" in launch
+assert "revoke execute on function public.save_profile" in launch
+assert "policy_version='2026-12-22-v3.1'" in launch
 print('PASS: HTML resources, unique IDs, JavaScript syntax, required submission fields, Netlify form detection, 12 filters, preserved examples, SQL invariant checks (not SQL execution).')
