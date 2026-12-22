@@ -12,8 +12,11 @@ const assert=require('node:assert/strict');
  await page.locator('#project-search').fill('grain');assert.equal(await page.locator('.project-card').count(),1);
  assert.match(page.url(),/q=grain/);await page.locator('#clear-filters').click();assert.equal(await page.locator('.project-card').count(),4);
  await page.locator('[data-filter=country]').selectOption('India');assert.equal(await page.locator('.project-card').count(),1);
- await page.getByText('View project',{exact:true}).click();await page.getByRole('heading',{name:'Cite this project'}).waitFor();
+ assert.equal(await page.locator('.project-cover.theme-agriculture').count(),1);
+ await page.getByText('Project details',{exact:true}).click();await page.getByRole('heading',{name:'Cite this project'}).waitFor();
  assert.match(await page.locator('.citation').textContent(),/Low-Power Smart Agriculture/);
+ assert.equal(await page.locator('.project-detail-hero h1').textContent(),'Low-Power Smart Agriculture Node');
+ assert.equal(await page.locator('.project-detail-hero .project-cover.theme-agriculture').count(),1);
  assert.equal(await page.getByText('Community feedback is disabled on examples and test entries.').count(),1);
  // Mixed-case country values must yield a single selector entry and the same two cards.
  const data=require('../data/projects.json').map(p=>({...p}));

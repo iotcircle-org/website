@@ -40,12 +40,57 @@
     if(configured){const c=await db();const [rows,stats]=await Promise.all([get(c.from('projects').select('id,data,institution_id,example,published_at,legacy_id').eq('published',true).order('published_at',{ascending:false})),rpc('project_stats')]);const map=new Map(stats.map(x=>[x.project_id,x]));return rows.map(r=>({...r.data,country:normalizeCountry(r.data.country),id:r.id,example:r.example,institution_id:r.institution_id,published_at:r.published_at,stats:map.get(r.id)||{}}));}
     let r=await fetch('data/projects.json');if(!r.ok)throw Error('Directory unavailable.');return (await r.json()).map(p=>({...p,country:normalizeCountry(p.country),id:p.legacy_id||slug(p),stats:{}}));
   }
-  function card(p){const a=node('article',undefined,'project-card');const top=node('div',undefined,'project-top');top.append(node('span',normalizeCountry(p.country),'project-country'),node('span',p.year||'','project-year'));a.append(top);
-    if(p.example)a.append(node('span','Example / test entry','tag example-tag'));
-    const h=node('h3');h.append(local(p.title,'project.html?id='+encodeURIComponent(p.id),'project-title'));a.append(h,node('div',[p.student,p.university].filter(Boolean).join(' · '),'project-owner'),node('p',p.description||'','project-desc'));
-    const tags=node('div',undefined,'tag-row');list(p.topics).forEach(t=>tags.append(node('span',t,'tag')));a.append(tags);
-    const count=Number(p.stats?.rating_count||0);a.append(node('div',count?'★ '+p.stats.average+' · '+count+' ratings':'Not rated yet','rating-summary'));
-    const links=node('div',undefined,'project-actions');links.append(local('View project','project.html?id='+encodeURIComponent(p.id)));if(safeUrl(p.repository))links.append(link('Repository ↗',p.repository));a.append(links);return a;
+  // Illustrative category covers, never claimed to be photographs of the project.
+  const themes={
+    agriculture:{key:'agriculture',label:'Smart agriculture',symbol:'❋'},
+    health:{key:'health',label:'Healthcare',symbol:'+'},
+    industrial:{key:'industrial',label:'Industrial IoT',symbol:'⚙'},
+    cities:{key:'cities',label:'Smart cities',symbol:'▥'},
+    environment:{key:'environment',label:'Environment',symbol:'≈'},
+    energy:{key:'energy',label:'Energy',symbol:'ϟ'},
+    ai:{key:'ai',label:'Edge AI',symbol:'✧'},
+    networks:{key:'networks',label:'Networks',symbol:'⌘'},
+    systems:{key:'systems',label:'IoT & systems',symbol:'▦'}
+  };
+  function projectTheme(p){
+    const domain=String(p.domain||'').trim().toLowerCase();
+    const explicit=Object.values(themes).find(t=>t.label.toLowerCase()===domain);
+    if(explicit)return explicit;
+    const topic=[p.title,...list(p.topics),...list(p.hardware),...list(p.software)].filter(Boolean).join(' ').toLowerCase();
+    if(/agricultur|grain|farming|irrigation|crop|soil/.test(topic))return themes.agriculture;
+    if(/health|medical|patient|wearable|biomedical/.test(topic))return themes.health;
+    if(/weather|environment|air quality|pollution|climate/.test(topic))return themes.environment;
+    if(/smart cit|traffic|smart parking|urban/.test(topic))return themes.cities;
+    if(/solar|energy|power grid|battery management/.test(topic))return themes.energy;
+    if(/industrial|factory|manufactur|iiot|robotics/.test(topic))return themes.industrial;
+    if(/edge ai|tinyml|computer vision|machine learning|deep learning|neural|artificial intelligence/.test(topic))return themes.ai;
+    if(/lorawan|5g|6g|wireless|network|routing|bluetooth/.test(topic))return themes.networks;
+    return themes.systems;
+  }
+  function projectCover(p){
+    const theme=projectTheme(p), cover=node('div',undefined,'project-cover theme-'+theme.key);
+    const art=node('div',undefined,'cover-art');art.setAttribute('aria-hidden','true');
+    art.append(node('span',undefined,'cover-ring ring-outer'),node('span',undefined,'cover-ring ring-inner'),node('span',theme.symbol,'cover-symbol'));
+    const nodes=node('div',undefined,'cover-nodes');for(let i=0;i<4;i++)nodes.append(node('i'));art.append(nodes);
+    cover.append(art,node('span',theme.label,'cover-label'));return cover;
+  }
+  function card(p){
+    const a=node('article',undefined,'project-card project-tile'),body=node('div',undefined,'project-tile-body');
+    const href='project.html?id='+encodeURIComponent(p.id),top=node('div',undefined,'project-top');
+    a.append(projectCover(p));top.append(node('span',normalizeCountry(p.country),'project-country'),node('span',p.year||'','project-year'));body.append(top);
+    if(p.example||config.testAuth)body.append(node('span',p.example?'Example / test entry':'Test project','tag example-tag tile-status'));
+    const h=node('h3');h.append(local(p.title,href,'project-title'));body.append(h,node('div',[p.student,p.university].filter(Boolean).join(' · '),'project-owner'),node('p',p.description||'','project-desc'));
+    const tags=node('div',undefined,'tag-row'),topics=list(p.topics);topics.slice(0,4).forEach(t=>tags.append(node('span',t,'tag')));if(topics.length>4)tags.append(node('span','+'+(topics.length-4)+' more','tag'));
+    if(topics.length)body.append(tags);
+    const count=Number(p.stats?.rating_count||0);body.append(node('div',count?'★ '+p.stats.average+' / 5 · '+count+(count===1?' rating':' ratings'):'Not rated yet','rating-summary'));
+    const actions=node('div',undefined,'project-actions tile-actions');
+    actions.append(local('Project details',href,'btn btn-secondary tile-detail'));
+    if(safeUrl(p.project_url))actions.append(link('Documentation ↗',p.project_url,'btn btn-primary tile-docs'));
+    const resources=node('div',undefined,'tile-resources');
+    if(safeUrl(p.repository)&&safeUrl(p.repository)!==safeUrl(p.project_url))resources.append(link('Repository ↗',p.repository));
+    if(safeUrl(p.demo))resources.append(link('Demo video ↗',p.demo));
+    body.append(actions);if(resources.children.length)body.append(resources);
+    a.append(body);return a;
   }
   function status(el,message,error=false){el.textContent=message;el.className=error?'notice error':'notice';}
   function formData(form){return Object.fromEntries(new FormData(form));}
@@ -54,5 +99,5 @@
     ready.then(()=>{if(a?.ready){status(feedback,config.testAuth?'Invited-account test: use fictional names and example.com links only. Start the project or institution name with TEST. Your submission stays in staging.':'Signed in. Your submission will appear in your account for review.');if(config.testAuth)form.querySelector('[data-preview-fields]').disabled=false;}else {status(feedback,'Please sign in and complete your profile before submitting.');feedback.append(document.createTextNode(' '),local('Open account','account.html'));}submit.disabled=false;});
     form.addEventListener('submit',async e=>{e.preventDefault();const submit=form.querySelector('[type=submit]');submit.disabled=true;try{await ready;if(!a?.ready)throw Error('Sign in and complete your profile first.');const data=formData(form);data.country=selectedCountry(data.country);if(!data.country)throw Error('Select a country from the list.');if(data['bot-field'])throw Error('Submission blocked.');delete data['bot-field'];delete data['form-name'];if(config.testAuth){const name=data.title||data.name||'';if(!/^TEST\b/i.test(name))throw Error('Begin the project or institution name with TEST.');if(!/@example\.(com|org|net)$/i.test(data.email||''))throw Error('Use a fictional contact address at example.com, example.org or example.net.');for(const input of form.querySelectorAll('input[type=url]')){if(input.value&&!/^example\.(com|org|net)$/i.test(new URL(input.value).hostname))throw Error('Use fictional example.com, example.org or example.net resource URLs.');}}await rpc(rpcName,{p_data:data});form.reset();status(feedback,'Submitted for review. Check your account for status.');feedback.scrollIntoView({block:'center'});}catch(e){status(feedback,e.message,true);feedback.scrollIntoView({block:'center'});}finally{submit.disabled=false;}});
   }
-  window.Circle={config,configured,$,node,link,local,button,list,safeUrl,db,get,rpc,session,account,requireNotice,projects,card,status,formData,submitForm,normalizeCountry,selectedCountry};
+  window.Circle={config,configured,$,node,link,local,button,list,safeUrl,db,get,rpc,session,account,requireNotice,projects,card,projectTheme,projectCover,status,formData,submitForm,normalizeCountry,selectedCountry};
 })();
