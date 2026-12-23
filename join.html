@@ -119,7 +119,13 @@
                 </label>
               </p>
 
-              <div class="form-section-title">
+              <div class="exchange">
+<h3>Start with project.json</h3>
+<p>Already using the <a class="text-link" href="https://github.com/iotcircle-org/project-template">GitHub template</a>? Import its file here or fill in the form and download one below. Files are read in this browser.</p>
+<label>Import project.json<input id="json-file" type="file" accept=".json,application/json"></label>
+<p id="exchange-note" role="status"></p>
+</div>
+<div class="form-section-title">
                 <span>01</span>
                 <div>
                   <h3>Student information</h3>
@@ -229,8 +235,10 @@
                 </label>
 
                 <label>
-                  <span>Public demo video URL (minimum 2 minutes) *</span>
+                  <span>Recorded video URL (video, minimum 2 minutes) *</span>
                   <input type="url" name="demo" placeholder="https://..." required><small>Use a publicly accessible video link. Reviewers check the actual duration.</small>
+                </label>
+                <label>Live demo URL (demo, optional)<input type="url" name="live_demo" placeholder="https://..."><small>Link to an interactive dashboard or working application.</small>
                 </label>
 
                 <label>
@@ -265,7 +273,12 @@
               </div>
 
               <p class="form-note">Submission does not guarantee publication. Projects are reviewed before being added to the IoT Circle directory. If this is coursework, follow your instructor’s separate grading and submission requirements.</p>
-              <div class="form-actions"><button class="btn btn-primary submit-button" type="submit">Submit project →</button></div>
+              <details class="exchange"><summary>Optional details for the GitHub template</summary>
+<p>These fields go into your download only. Keep personal contact information private.</p>
+<label>Bio — a short introduction about the student, shown on About<textarea id="template-bio" placeholder="I study embedded systems and design low-power sensors."></textarea></label>
+<label>Local résumé path for export (optional)<input id="template-resume" placeholder="docs/resume.pdf"></label><label>Supervisor<input id="template-supervisor"></label><label>Project status<input id="template-status" value="in-progress"></label><label>Cover path in the repository<input id="template-hero_image"></label>
+</details>
+<div class="form-actions"><button type="button" class="btn btn-secondary" id="export-project">Download project.json</button><button class="btn btn-primary submit-button" type="submit">Submit project →</button></div>
             </form>
           </div>
         </div>
@@ -298,6 +311,7 @@
   <script src="assets/js/config.js"></script>
 <script src="assets/js/circle.js"></script>
 <script src="assets/js/common.js"></script>
+<script src="assets/js/exchange.js"></script>
 <script src="assets/js/submit.js"></script>
 </body>
 </html>

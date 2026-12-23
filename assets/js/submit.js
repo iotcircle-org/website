@@ -15,7 +15,7 @@
  function addRow(){
    const row=document.createElement('div');
    row.className='form-grid comment';
-   row.innerHTML='<strong></strong><label>Verified account email (private) *<input type="email" required maxlength="254" autocomplete="off"></label><label>Public contribution *<input required maxlength="240" placeholder="Implemented MQTT and tested reconnections"></label><button type="button" class="btn btn-secondary">Remove</button>';
+   row.innerHTML='<strong></strong><label>Verified account email (private) *<input type="email" required maxlength="254" autocomplete="off"></label><label>Public name for JSON export<input class="credit-name" maxlength="100" placeholder="Teammate name"><small>Site credits use the confirmed profile name.</small></label><label>Public contribution *<input class="credit-work" required maxlength="240" placeholder="Implemented MQTT and tested reconnections"></label><button type="button" class="btn btn-secondary">Remove</button>';
    row.querySelector('button').onclick=()=>{row.remove();sync();};
    rows.append(row);sync();
  }
@@ -26,9 +26,10 @@
  form.teamData=()=>{
    if(mode.value!=='group')return {};
    return {lead_contribution:editor.querySelector('input').value.trim(),teammates:Array.from(rows.children,row=>{
-     const [email,work]=row.querySelectorAll('input');
+     const [email,,work]=row.querySelectorAll('input');
      return {email:email.value.trim(),contribution:work.value.trim()};
    })};
  };
+ setupExchange(form,rows,addRow,sync);
  Circle.submitForm(form,'submit_project');
 })();

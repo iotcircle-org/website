@@ -48,3 +48,32 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
+document.addEventListener('DOMContentLoaded',async()=>{
+  const C=window.Circle, account=document.querySelector('.nav-links a[href="account.html"]');
+  if(!account||!C?.configured)return;
+  try{
+    const a=await C.account();
+    if(!a?.ready)return;
+    const c=await C.db();
+    account.textContent=a.profile.display_name;
+    account.classList.add('member-link');
+    account.title='Member dashboard · '+a.profile.display_name;
+    if(a.profile.role==='admin')account.before(C.local('Admin','admin.html','admin-link'));
+    const bell=C.local('','account.html#notifications','notification-link');
+    account.after(bell);
+    const refresh=async()=>{
+      if(document.hidden)return;
+      try{
+        const {count,error}=await c.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',a.user.id).eq('seen',false);
+        if(error)throw error;
+        bell.textContent='🔔'+(count?' '+count:'');
+        bell.setAttribute('aria-label',count+' unread notifications');
+        bell.classList.toggle('has-unread',count>0);
+        const menu=document.querySelector('.menu-toggle');
+        if(menu){menu.dataset.unread=count?String(count):'';menu.setAttribute('aria-label','Navigation, '+count+' unread notifications');}
+      }catch{bell.textContent='🔔';bell.setAttribute('aria-label','Notifications');}
+    };
+    refresh();window.addEventListener('focus',refresh);setInterval(refresh,90000);
+  }catch{/* Leave the standard Account link available during outages. */}
+});

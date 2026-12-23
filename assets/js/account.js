@@ -38,7 +38,7 @@
  let accept=node('label',undefined,'checkbox-row'),checkbox=node('input');checkbox.type='checkbox';checkbox.name='accept';checkbox.required=true;checkbox.checked=a.ready;accept.append(checkbox,node('span',C.config.testAuth?'I understand this is a temporary test of account onboarding, not production policy consent.':'I accept the current terms and community rules and acknowledge the privacy notice.'),local('Read policies','policies.html'));
  let b=node('button',a.ready?'Save profile & acceptance':'Complete profile and continue','btn btn-primary');b.type='submit';const profileFeedback=node('p');profileFeedback.setAttribute('role','status');const actions=node('div',undefined,'form-actions');actions.append(b);f.append(name,bio,orcid,accept,profileFeedback,actions);f.onsubmit=async e=>{e.preventDefault();b.disabled=true;const d=formData(f);try{await rpc(C.config.publicLaunch?'save_profile_v31':'save_profile',{p_name:d.name,p_bio:d.bio,p_orcid:d.orcid,p_accept:d.accept==='on',...(C.config.publicLaunch?{p_version:C.policyVersion}:{})});C.status(profileFeedback,'Profile saved. Opening your account…');location.reload();}catch(e){C.status(profileFeedback,e.message,true);}finally{b.disabled=false;}};p.append(f);el.append(p);
  if(!a.ready){el.append(node('p','Complete your profile and accept the current policies.','notice'));return;}
- if(a.profile.role==='admin')el.append(local('Open administration','admin.html','btn btn-primary'));
+ if(a.profile.role==='admin')el.prepend(local('Admin dashboard →','admin.html','btn btn-secondary'));
  const [subs,apps,notes,bookmarks,ratings,myComments,coordinated,projects]=await Promise.all([
  get(c.from('project_submissions').select('*').eq('user_id',a.user.id).order('created_at',{ascending:false})),get(c.from('partner_applications').select('*').eq('user_id',a.user.id).order('created_at',{ascending:false})),get(c.from('notifications').select('*').order('created_at',{ascending:false})),get(c.from('bookmarks').select('project_id')),get(c.from('ratings').select('project_id,stars').eq('user_id',a.user.id)),get(c.from('comments').select('project_id,body,status').eq('user_id',a.user.id)),rpc('coordinator_projects'),C.projects()]);
  const projectMap=new Map(projects.map(p=>[p.id,p]));
@@ -57,15 +57,16 @@
    }
    return d;
  });
- const mine=await get(c.from('project_authors').select('project_id').eq('user_id',a.user.id));
+ const mine=await get(c.from('project_authors').select('project_id').eq('user_id',a.user.id).eq('user_id',a.user.id));
  const published=mine.map(row=>projectMap.get(row.project_id)).filter(Boolean);
- if(published.length)section('My published projects',published,r=>local(r.title,'project.html?id='+encodeURIComponent(r.id)));
+ if(published.length)section('My published projects',published,r=>local(r.title+' ↗','project.html?id='+encodeURIComponent(r.id),'published-link'));
  section('Project submissions',subs,r=>{const d=node('article',undefined,'comment');d.append(node('strong',r.data.title+' · '+(r.status==='pending'&&r.data.team_pending?'Waiting for teammates':r.status)),node('p',r.review_note||(r.data.team_pending?'Check Team invitations above. Cancel and resubmit to correct an address.':'Awaiting review if pending.')));return d;}).append(local('Submit another project','join.html#submit'));
  section('Partner applications',apps,r=>{const d=node('article',undefined,'comment');d.append(node('strong',r.data.name+' · '+r.status),node('p',r.review_note||''));return d;}).append(local('Apply as partner','partner-apply.html'));
  section('Saved projects',bookmarks,r=>local(projectMap.get(r.project_id)?.title||'Project unavailable','project.html?id='+encodeURIComponent(r.project_id),'btn btn-secondary'));
  section('My ratings',ratings,r=>local((projectMap.get(r.project_id)?.title||'Project')+' · '+r.stars+' ★','project.html?id='+encodeURIComponent(r.project_id),'btn btn-secondary'));
  section('My comments',myComments,r=>{let d=node('div',undefined,'comment');d.append(node('p',r.body+' · '+r.status),local('View project','project.html?id='+encodeURIComponent(r.project_id)));return d;});
- section('Notifications',notes,r=>node('p',(r.seen?'':'New · ')+r.message)).append(button('Mark all as read',async()=>{await rpc('mark_notifications_seen');location.reload();}));
+ const notifications=section('Notifications',notes,r=>node('p',(r.seen?'':'New · ')+r.message));notifications.id='notifications';notifications.append(button('Mark all as read',async()=>{await rpc('mark_notifications_seen');location.reload();}));
+ if(location.hash==='#notifications')notifications.scrollIntoView();
  if(coordinated.length)section('Institution coordinator — linked projects',coordinated,r=>local(r.data.title,'project.html?id='+encodeURIComponent(r.id),'btn btn-secondary'));
  }catch(e){el.textContent=e.message;}
 })();

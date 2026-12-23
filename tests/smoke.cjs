@@ -44,7 +44,7 @@ const assert=require('node:assert/strict');
  await page.goto(base+'partner-apply.html');await checkCountryForm();assert.equal(await page.locator('form[name=partner-application]').count(),1);
  await page.goto(base+'partners.html');await page.getByText('No verified partner institutions are listed yet.').waitFor();
  await page.goto(base+'account.html');await page.getByText('Community accounts are not connected yet.',{exact:false}).waitFor();
- await page.goto(base+'admin.html');await page.getByText('Administrator account required.').waitFor();
+ await page.goto(base+'admin.html');await page.getByText('Sign in to your administrator account.').waitFor();
  await page.goto(base);await page.locator('.project-card').first().waitFor();assert.equal(await page.locator('#project-count').textContent(),'0');
  await page.setViewportSize({width:390,height:844});await page.goto(base+'projects.html');await page.locator('.project-card').first().waitFor();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.locator('.menu-toggle').click();assert(await page.getByRole('navigation').getByText('Partners',{exact:true}).isVisible());
