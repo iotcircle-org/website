@@ -19,13 +19,6 @@ document.addEventListener("DOMContentLoaded", () => {
       else root.append(a);
     }
   }
-  const footer = document.querySelector(".footer-links");
-  if (footer) {
-    const archive = document.createElement("a");
-    archive.href = "/archive/v2/";
-    archive.textContent = "V2 archive";
-    footer.append(archive);
-  }
   const motionButton = document.querySelector("#network-motion");
   const network = document.querySelector(".network-visual");
   if (motionButton && network) {
